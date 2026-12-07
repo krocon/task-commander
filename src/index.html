@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <title>Task Commander</title>
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    (function () {
+      var stored = null;
+      try {
+        stored = localStorage.getItem("color-scheme");
+      } catch (e) {}
+      var meta = document.querySelector('meta[name="color-scheme"]');
+      if (meta) {
+        meta.content = stored === "light" || stored === "dark" ? stored : "light dark";
+      }
+      var isDark =
+        stored === "dark" ||
+        (stored !== "light" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      document.documentElement.dataset.theme = isDark ? "dark" : "light";
+    })();
+  </script>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+</head>
+<body class="antialiased">
+  <tc-root></tc-root>
+</body>
+</html>

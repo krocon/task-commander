@@ -1,0 +1,146 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.tc-table-card {
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-card);
+  box-shadow: var(--card-shadow);
+  backdrop-filter: blur(8px);
+}
+
+.tc-table-toolbar {
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.tc-text-primary {
+  color: var(--text-primary);
+}
+
+.tc-text-secondary {
+  color: var(--text-secondary);
+}
+
+.tc-text-muted {
+  color: var(--text-muted);
+}
+
+.tc-accent-cyan {
+  color: var(--accent-cyan);
+}
+
+.tc-segmented {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 0.5rem;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-subcard);
+  padding: 2px;
+}
+
+.tc-seg-btn {
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  border-radius: 0.375rem;
+  padding: 0.25rem 0.625rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.tc-seg-btn:hover {
+  color: var(--text-primary);
+}
+
+.tc-seg-btn--active {
+  background: var(--surface-card-solid);
+  color: var(--accent-cyan);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.14);
+}
+
+.tc-toolbar-btn {
+  border: 1px solid var(--border-strong);
+  background: var(--surface-card-solid);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
+}
+
+.tc-toolbar-btn:hover {
+  border-color: var(--accent-cyan);
+  color: var(--text-primary);
+  background: var(--surface-hover);
+}
+
+.tc-search-input,
+.tc-select-input {
+  border: 1px solid var(--border-strong);
+  background: var(--surface-input);
+  color: var(--text-primary);
+}
+
+.tc-search-input::placeholder {
+  color: var(--text-faint);
+}
+
+.tc-search-input:focus,
+.tc-select-input:focus {
+  border-color: var(--accent-cyan);
+  box-shadow: 0 0 0 2px light-dark(rgb(8 145 178 / 0.2), rgb(34 211 238 / 0.25));
+}
+
+.tc-ge-table-host {
+  position: relative;
+  width: 100%;
+  height: max(460px, calc(100vh - 255px));
+  min-height: 360px;
+}
+
+.tc-ge-table-host--with-detail {
+  height: max(320px, calc(100vh - 385px));
+}
+
+.tc-detail-panel {
+  border-top: 1px solid var(--border-subtle);
+  background: var(--surface-subcard);
+}
+
+.tc-chip {
+  border-radius: 0.375rem;
+  background: var(--surface-elevated);
+  color: var(--text-secondary);
+  padding: 0.125rem 0.5rem;
+}
+
+.tc-dialog {
+  border: 1px solid var(--border-strong);
+  background: var(--surface-card-solid);
+  color: var(--text-primary);
+}
+
+.tc-dialog-cancel {
+  border: 1px solid var(--border-strong);
+  background: var(--surface-elevated);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.tc-dialog-cancel:hover {
+  background: var(--surface-hover);
+}
+
+.tc-dialog-term {
+  border: 1px solid light-dark(rgb(217 119 6 / 0.4), rgb(245 158 11 / 0.4));
+  background: light-dark(rgb(245 158 11 / 0.14), rgb(245 158 11 / 0.16));
+  color: light-dark(#92400e, #fde68a);
+  cursor: pointer;
+}
+
+.tc-dialog-term:hover {
+  background: light-dark(rgb(245 158 11 / 0.24), rgb(245 158 11 / 0.26));
+}

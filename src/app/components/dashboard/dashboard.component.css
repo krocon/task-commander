@@ -1,0 +1,256 @@
+.tc-shell {
+  background: var(--surface-canvas);
+  color: var(--text-primary);
+}
+
+.tc-header {
+  background: var(--surface-header);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.tc-app-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 4px 10px light-dark(rgb(15 23 42 / 0.14), rgb(34 211 238 / 0.18)));
+}
+
+.tc-text-primary { color: var(--text-primary); }
+.tc-text-secondary { color: var(--text-secondary); }
+.tc-text-muted { color: var(--text-muted); }
+.tc-text-faint { color: var(--text-faint); }
+.tc-accent-cyan { color: var(--accent-cyan); }
+.tc-accent-violet { color: var(--accent-violet); }
+.tc-accent-emerald { color: var(--accent-emerald); }
+.tc-accent-amber { color: var(--accent-amber); }
+
+.tc-control-input {
+  border: 1px solid var(--border-strong);
+  background: var(--surface-input);
+  color: var(--text-primary);
+}
+
+.tc-control-input:focus {
+  border-color: var(--accent-cyan);
+}
+
+.tc-control-btn {
+  border: 1px solid var(--border-strong);
+  background: var(--surface-card-solid);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.tc-control-btn:hover {
+  border-color: var(--accent-cyan);
+  color: var(--text-primary);
+  background: var(--surface-hover);
+}
+
+.tc-control-btn:focus-visible {
+  outline: 2px solid var(--accent-cyan);
+  outline-offset: 2px;
+}
+
+.tc-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  padding: 0.25rem 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  border: 1px solid transparent;
+}
+
+.tc-badge-live {
+  border-color: light-dark(rgb(5 150 105 / 0.32), rgb(16 185 129 / 0.3));
+  background: light-dark(rgb(16 185 129 / 0.12), rgb(16 185 129 / 0.1));
+  color: light-dark(#047857, #6ee7b7);
+}
+
+.tc-badge-mock {
+  border-color: light-dark(rgb(217 119 6 / 0.32), rgb(245 158 11 / 0.3));
+  background: light-dark(rgb(245 158 11 / 0.12), rgb(245 158 11 / 0.1));
+  color: light-dark(#b45309, #fcd34d);
+}
+
+.tc-badge-neutral {
+  border-color: var(--border-strong);
+  background: var(--surface-elevated);
+  color: var(--text-secondary);
+}
+
+.tc-badge-error {
+  border-color: light-dark(rgb(225 29 72 / 0.35), rgb(244 63 94 / 0.4));
+  background: light-dark(rgb(244 63 94 / 0.1), rgb(244 63 94 / 0.12));
+  color: light-dark(#be123c, #fda4af);
+}
+
+.tc-badge-connecting {
+  border-color: light-dark(rgb(8 145 178 / 0.35), rgb(6 182 212 / 0.3));
+  background: light-dark(rgb(6 182 212 / 0.1), rgb(6 182 212 / 0.1));
+  color: light-dark(#0e7490, #67e8f9);
+}
+
+/* Tab Navigation Bar */
+.tc-tablist {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tc-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: none;
+  padding: 0.65rem 1rem 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  transition: color 150ms ease;
+}
+
+.tc-tab:hover {
+  color: var(--text-primary);
+}
+
+.tc-tab:focus-visible {
+  outline: 2px solid var(--accent-cyan);
+  outline-offset: -2px;
+  border-radius: 0.375rem;
+}
+
+.tc-tab[aria-selected="true"] {
+  color: var(--accent-cyan);
+}
+
+.tc-tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  border-block-end: 2.5px solid var(--accent-cyan);
+  border-radius: 2px 2px 0 0;
+}
+
+.tc-tab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.5rem;
+  border-radius: 9999px;
+  background: var(--surface-elevated);
+  color: var(--text-secondary);
+  padding: 0.1rem 0.45rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.6875rem;
+  font-weight: 600;
+}
+
+.tc-tab[aria-selected="true"] .tc-tab-count {
+  background: light-dark(rgb(8 145 178 / 0.14), rgb(34 211 238 / 0.16));
+  color: var(--accent-cyan);
+}
+
+/* Banners */
+.tc-banner {
+  border-radius: 0.75rem;
+  border: 1px solid transparent;
+  padding: 0.75rem 1rem;
+  font-size: 0.875rem;
+}
+
+.tc-banner-success {
+  border-color: light-dark(rgb(5 150 105 / 0.35), rgb(16 185 129 / 0.4));
+  background: light-dark(rgb(16 185 129 / 0.1), rgb(16 185 129 / 0.12));
+  color: light-dark(#065f46, #a7f3d0);
+}
+
+.tc-banner-error {
+  border-color: light-dark(rgb(225 29 72 / 0.35), rgb(244 63 94 / 0.4));
+  background: light-dark(rgb(244 63 94 / 0.1), rgb(244 63 94 / 0.12));
+  color: light-dark(#9f1239, #fecdd3);
+}
+
+/* Metric Cards */
+.metric-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 224px;
+  border-radius: 1rem;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-card);
+  padding: 1.25rem;
+  box-shadow: var(--card-shadow);
+  backdrop-filter: blur(8px);
+  transition: border-color 150ms ease, transform 150ms ease;
+}
+
+.metric-card--interactive {
+  cursor: pointer;
+}
+
+.metric-card--interactive:hover {
+  border-color: light-dark(rgb(8 145 178 / 0.45), rgb(34 211 238 / 0.4));
+}
+
+.tc-card-alert {
+  border-color: light-dark(rgb(225 29 72 / 0.55), rgb(244 63 94 / 0.6));
+  box-shadow: 0 0 0 1px light-dark(rgb(225 29 72 / 0.25), rgb(244 63 94 / 0.25)), var(--card-shadow);
+}
+
+.tc-subcard {
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-subcard);
+}
+
+.tc-temp-pill {
+  border-radius: 0.5rem;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-pill);
+  padding: 0.25rem 0.625rem;
+}
+
+.tc-temp-na { color: var(--text-faint); }
+.tc-temp-ok { color: var(--accent-emerald); }
+.tc-temp-warm { color: var(--accent-amber); }
+.tc-temp-hot { color: var(--accent-rose); }
+
+.tc-chip {
+  border-radius: 0.375rem;
+  background: var(--surface-elevated);
+  color: var(--text-muted);
+  padding: 0.125rem 0.5rem;
+}
+
+.tc-bar-track,
+.tc-skeleton {
+  background: var(--surface-elevated);
+}
+
+/* Frameless CryptoX-style floating area chart (edge-to-edge, fades to transparent above text) */
+.gpu-floating-chart {
+  pointer-events: none;
+  user-select: none;
+  background: transparent;
+}
+
+.tc-top-proc-row {
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  border-radius: 0.375rem;
+  padding-inline: 0.35rem;
+}
+
+.tc-top-proc-row:hover {
+  background: var(--surface-hover);
+}

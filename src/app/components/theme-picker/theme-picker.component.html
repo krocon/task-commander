@@ -1,0 +1,129 @@
+<dialog
+  #pickerDialog
+  aria-labelledby="tc-theme-picker-title"
+  (close)="onDialogClose()"
+  class="tp-dialog m-auto"
+>
+  <div class="tp-shell">
+    <!-- Modal Header -->
+    <div class="tp-header">
+      <div>
+        <h2 id="tc-theme-picker-title" class="tp-title">Farbschema wählen</h2>
+      </div>
+      <button
+        type="button"
+        class="tp-close-btn"
+        aria-label="Schließen"
+        (click)="cancel()"
+      >
+        ✕
+      </button>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="tp-filter">
+      <label for="tc-theme-filter" class="tp-filter-label">Filter</label>
+      <span class="tp-field">
+        <input
+          #filterInput
+          id="tc-theme-filter"
+          type="text"
+          spellcheck="false"
+          autocomplete="off"
+          placeholder="Name, hell, dunkel oder Retro..."
+          [value]="filter()"
+          (input)="onFilter($any($event.target).value)"
+          (keydown)="onFilterKey($event)"
+        />
+        @if (filter() !== '') {
+          <button
+            type="button"
+            class="tp-clear"
+            tabindex="-1"
+            aria-label="Filter leeren"
+            title="Filter leeren"
+            (click)="clearFilter()"
+          >
+            ✕
+          </button>
+        }
+      </span>
+      <span class="tp-count" role="status">{{ shown() }} / {{ total() }}</span>
+    </div>
+
+    <!-- Thumbnail Grid -->
+    <div
+      class="tp-grid"
+      role="listbox"
+      tabindex="-1"
+      aria-label="Farbschemata"
+      [attr.aria-activedescendant]="current() ? optionId(current()!) : null"
+      (keydown)="onGridKey($event)"
+      (pointerleave)="onHoverLeave()"
+    >
+      @for (section of sections(); track section.group) {
+        <div class="tp-section" role="group" [attr.aria-label]="section.label">
+          @if (section.group !== 'system') {
+            <div class="tp-section-head" aria-hidden="true">{{ section.label }}</div>
+          }
+          <div class="tp-cards">
+            @for (card of section.cards; track card.id) {
+              <div
+                class="tp-card"
+                role="option"
+                [id]="optionId(card.id)"
+                [attr.data-id]="card.id"
+                [attr.aria-selected]="card.id === current()"
+                [class.tp-card--chosen]="card.id === current()"
+                [tabindex]="card.id === current() ? 0 : -1"
+                (click)="choose(card.id)"
+                (keydown.space)="$event.preventDefault(); choose(card.id)"
+                (dblclick)="ok()"
+                (pointerenter)="onHover(card.id)"
+              >
+                @if (card.id === 'system') {
+                  <div class="tp-split">
+                    @if (systemPair(); as pair) {
+                      <tc-theme-thumb [theme]="pair.light" />
+                      <tc-theme-thumb [theme]="pair.dark" />
+                    }
+                  </div>
+                } @else if (themeOf(card.id); as th) {
+                  <div class="tp-thumb">
+                    <tc-theme-thumb [theme]="th" />
+                  </div>
+                }
+                <span class="tp-name">{{ card.name }}</span>
+                @if (card.id !== 'system') {
+                  <span class="tp-kind">{{ card.dark ? 'Dunkel' : 'Hell' }}</span>
+                } @else {
+                  <span class="tp-kind">Automatisch</span>
+                }
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+      @if (visible().length === 0) {
+        <p class="tp-none" role="status">Kein passendes Farbschema gefunden.</p>
+      }
+    </div>
+
+    <!-- Footer Hint & Actions -->
+    <div class="tp-footer">
+      <p class="tp-hint">Pfeiltasten &amp; Maus probieren sofort · Enter übernimmt · Esc bricht ab</p>
+      <div class="tp-buttons">
+        <button type="button" class="tp-btn" (click)="cancel()">Abbrechen</button>
+        <button
+          type="button"
+          class="tp-btn tp-btn--primary"
+          [disabled]="current() === null"
+          (click)="ok()"
+        >
+          OK
+        </button>
+      </div>
+    </div>
+  </div>
+</dialog>

@@ -1,0 +1,42 @@
+[package]
+name = "task-commander"
+version = "0.1.0"
+description = "Cross-platform system & process monitor built with Tauri v2, Rust, and Angular 22"
+authors = ["Task Commander Contributors"]
+edition = "2024"
+rust-version = "1.95"
+
+[lib]
+name = "task_commander_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sysinfo = "0.40"
+tokio = { version = "1", features = ["time", "sync"] }
+log = "0.4"
+
+# Optional NVIDIA GPU telemetry via NVML (dynamically loads libnvidia-ml / nvml.dll at runtime)
+[target.'cfg(any(target_os = "linux", target_os = "windows"))'.dependencies]
+nvml-wrapper = { version = "0.13", optional = true }
+
+# Optional Windows WMI bridge (e.g. root\LibreHardwareMonitor / root\WMI)
+[target.'cfg(target_os = "windows")'.dependencies]
+wmi = { version = "0.15", optional = true }
+
+[features]
+default = ["nvidia"]
+nvidia = ["dep:nvml-wrapper"]
+windows-wmi = ["dep:wmi"]
+
+[profile.release]
+panic = "abort"
+codegen-units = 1
+lto = true
+opt-level = "s"
+strip = true
