@@ -1,6 +1,6 @@
 [package]
 name = "task-commander"
-version = "0.1.0"
+version = "1.0.0"
 description = "Cross-platform system & process monitor built with Tauri v2, Rust, and Angular 22"
 authors = ["Task Commander Contributors"]
 edition = "2024"
@@ -11,10 +11,10 @@ name = "task_commander_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
-tauri-build = { version = "2", features = [] }
+tauri-build = { version = "2.8", features = [] }
 
 [dependencies]
-tauri = { version = "2", features = [] }
+tauri = { version = "2.13", features = [] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sysinfo = "0.40"

@@ -41,6 +41,7 @@ import {
   formatRate,
   ProcessInfo,
 } from '../../models/system-stats.model';
+import { closeAnimatedDialog } from '../../utils/top-layer-dialog';
 
 export interface KillProcessRequest {
   pid: number;
@@ -340,6 +341,11 @@ export class ProcessTableComponent {
   readonly pendingKill = signal<ProcessInfo | null>(null);
   private readonly confirmDialog = viewChild<ElementRef<HTMLDialogElement>>('confirmDialog');
   private readonly searchInput = viewChild<ElementRef<HTMLInputElement>>('searchInput');
+  private readonly tableHost = viewChild<ElementRef<HTMLDivElement>>('tableHost');
+
+  private readonly densityTier = signal<'comfortable' | 'compact' | 'ultra'>('comfortable');
+  private userCustomizedColumns = false;
+  private statusAutoHidden = false;
 
   readonly formatBytes = formatBytes;
   readonly formatRate = formatRate;
@@ -487,8 +493,8 @@ export class ProcessTableComponent {
       rows: [],
       columnDefs,
       defaultRowHeights: {
-        header: 40,
-        body: 38,
+        header: 36,
+        body: 34,
         footer: 0,
       },
     });
@@ -500,11 +506,51 @@ export class ProcessTableComponent {
       verticalBorderVisible: false,
       focusFrame: 'keyboard',
       defaultRowHeights: {
-        header: 40,
-        body: 38,
+        header: 36,
+        body: 34,
         footer: 0,
       },
     };
+
+    // Observe table host size to compact row heights and column widths on smaller windows
+    effect((onCleanup) => {
+      const hostEl = this.tableHost()?.nativeElement;
+      if (!hostEl || typeof ResizeObserver === 'undefined') return;
+
+      const updateTier = (width: number) => {
+        const vh = typeof window !== 'undefined' ? window.innerHeight : 900;
+        if (width > 0 && width < 660) {
+          this.densityTier.set('ultra');
+        } else if ((width > 0 && width < 900) || vh < 740) {
+          this.densityTier.set('compact');
+        } else {
+          this.densityTier.set('comfortable');
+        }
+      };
+
+      updateTier(hostEl.clientWidth);
+      const ro = new ResizeObserver((entries) => {
+        const w = entries[0]?.contentRect.width ?? hostEl.clientWidth;
+        updateTier(w);
+      });
+      ro.observe(hostEl);
+
+      const onWindowResize = () => updateTier(hostEl.clientWidth);
+      window.addEventListener('resize', onWindowResize);
+
+      onCleanup(() => {
+        ro.disconnect();
+        window.removeEventListener('resize', onWindowResize);
+      });
+    });
+
+    // Apply density tier changes dynamically to the GuiExpert table model
+    effect(() => {
+      const api = this.tableApi();
+      const tier = this.densityTier();
+      if (!api) return;
+      this.applyTableDensity(api, tier);
+    });
 
     // Sync initial search filter passed from parent (e.g. clicking a Top Process)
     effect(() => {
@@ -589,6 +635,7 @@ export class ProcessTableComponent {
     const api = this.tableApi();
     const anchor = event.currentTarget as HTMLElement | null;
     if (api && anchor) {
+      this.userCustomizedColumns = true;
       api.showColumnChooser(anchor);
     }
   }
@@ -679,6 +726,65 @@ export class ProcessTableComponent {
     if (dialog && !dialog.open) {
       dialog.showModal();
     }
+  }
+
+  onDialogCancel(event: Event): void {
+    event.preventDefault();
+    void this.closeKillDialog('cancel');
+  }
+
+  closeKillDialog(action: 'cancel' | 'terminate' | 'force-kill'): void {
+    void closeAnimatedDialog(this.confirmDialog()?.nativeElement, action);
+  }
+
+  private applyTableDensity(api: TableApi, tier: 'comfortable' | 'compact' | 'ultra'): void {
+    const presets = {
+      comfortable: { header: 36, body: 34, pid: 82, nameMin: 180, cpu: 128, ram: 144, status: 104, action: 102 },
+      compact: { header: 31, body: 28, pid: 68, nameMin: 132, cpu: 96, ram: 104, status: 84, action: 84 },
+      ultra: { header: 29, body: 26, pid: 58, nameMin: 112, cpu: 82, ram: 88, status: 78, action: 76 },
+    } as const;
+
+    const p = presets[tier];
+    const model = api.getTableModel();
+    const headerModel = model.getAreaModel('header') as { defaultRowHeight?: number };
+    const bodyModel = model.getAreaModel('body') as { defaultRowHeight?: number };
+
+    if (typeof headerModel.defaultRowHeight === 'number') {
+      headerModel.defaultRowHeight = p.header;
+    }
+    if (typeof bodyModel.defaultRowHeight === 'number') {
+      bodyModel.defaultRowHeight = p.body;
+    }
+    const modelWithHeights = model as { defaultRowHeights?: { header: number; body: number } };
+    if (modelWithHeights.defaultRowHeights) {
+      modelWithHeights.defaultRowHeights.header = p.header;
+      modelWithHeights.defaultRowHeights.body = p.body;
+    }
+
+    const colDefs = model.getColumnDefs();
+    if (colDefs && colDefs.length >= 10) {
+      // Indices match columnDefs order: 0=pid, 1=name, 3=cpuPercent, 4=memoryBytes, 8=status, 9=action
+      api.setColumnWidth(0, p.pid);
+      colDefs[1].minWidth = new Size(p.nameMin, 'px');
+      api.setColumnWidth(3, p.cpu);
+      api.setColumnWidth(4, p.ram);
+      api.setColumnWidth(8, p.status);
+      api.setColumnWidth(9, p.action);
+
+      if (!this.userCustomizedColumns) {
+        if (tier === 'ultra' && api.isColumnVisible('status')) {
+          api.setColumnVisible('status', false);
+          this.statusAutoHidden = true;
+        } else if (tier !== 'ultra' && this.statusAutoHidden && !api.isColumnVisible('status')) {
+          api.setColumnVisible('status', true);
+          this.statusAutoHidden = false;
+        }
+      }
+    }
+
+    const clientWidth = this.tableHost()?.nativeElement.clientWidth;
+    api.recalcColumnWidths(clientWidth || undefined);
+    api.repaintHard();
   }
 
   onDialogClose(): void {

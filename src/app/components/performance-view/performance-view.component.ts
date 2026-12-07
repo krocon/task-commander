@@ -9,6 +9,8 @@ import {
 } from '@angular/core';
 import {
   formatBytes,
+  formatDiskBytes,
+  formatExactBytes,
   formatRate,
   formatTemp,
   formatUptime,
@@ -37,6 +39,8 @@ export class PerformanceViewComponent {
   readonly cpuGraphMode = signal<'cores' | 'combined'>('cores');
 
   readonly formatBytes = formatBytes;
+  readonly formatDiskBytes = formatDiskBytes;
+  readonly formatExactBytes = formatExactBytes;
   readonly formatRate = formatRate;
   readonly formatTemp = formatTemp;
   readonly formatUptime = formatUptime;

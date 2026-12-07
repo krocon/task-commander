@@ -1,6 +1,7 @@
 <dialog
   #pickerDialog
   aria-labelledby="tc-theme-picker-title"
+  (cancel)="onDialogCancel($event)"
   (close)="onDialogClose()"
   class="tp-dialog m-auto"
 >

@@ -1,14 +1,14 @@
-<section class="tc-table-card flex flex-1 flex-col overflow-hidden rounded-2xl">
+<section class="tc-table-card flex flex-1 flex-col overflow-hidden">
   <!-- Toolbar -->
-  <div class="tc-table-toolbar flex flex-wrap items-center justify-between gap-3 px-5 py-3.5">
-    <div class="flex flex-wrap items-center gap-4">
-      <div>
-        <h2 id="process-section-heading" class="text-base font-semibold tracking-tight tc-text-primary">
+  <div class="tc-table-toolbar flex flex-wrap items-center justify-between gap-2">
+    <div class="flex flex-wrap items-center gap-2.5">
+      <div class="min-w-0">
+        <h2 id="process-section-heading" class="tc-toolbar-title font-semibold tracking-tight tc-text-primary">
           Laufende Prozesse
         </h2>
-        <p class="text-xs tc-text-muted">
+        <p class="tc-toolbar-sub tc-text-muted">
           {{ filteredBase().length }} von {{ processes().length }} Prozessen
-          <span class="ml-1.5 opacity-75">· Doppelklick auf Spalte zum Sortieren · Klick für Details</span>
+          <span class="tc-toolbar-hint ml-1.5 opacity-75">· Doppelklick sortiert · Klick für Details</span>
         </p>
       </div>
 
@@ -29,7 +29,7 @@
           (click)="setViewMode('tree')"
           title="Prozess-Baumansicht (F5)"
         >
-          Baum (F5)
+          Baum<span class="tc-fkey-hint"> (F5)</span>
         </button>
         <button
           type="button"
@@ -43,23 +43,23 @@
       </div>
     </div>
 
-    <div class="flex flex-wrap items-center gap-2">
-      <label class="relative block">
+    <div class="tc-toolbar-actions flex flex-wrap items-center gap-1.5">
+      <label class="tc-search-wrap relative block">
         <span class="sr-only">Prozess nach Name, PID, Benutzer oder Befehl filtern</span>
         <input
           #searchInput
           type="search"
           [value]="searchQuery()"
           (input)="onSearchInput($event)"
-          placeholder="Filter (Name, PID, User)...  [/]"
-          class="tc-search-input w-56 rounded-lg px-3 py-1.5 text-xs focus:outline-none sm:w-64"
+          placeholder="Filter (Name, PID, User) [/]"
+          class="tc-control-input w-full rounded-lg text-xs focus:outline-none"
         />
       </label>
 
       <button
         type="button"
         (click)="openColumnChooser($event)"
-        class="tc-toolbar-btn rounded-lg px-2.5 py-1.5 text-xs font-medium"
+        class="tc-control-btn rounded-lg text-xs font-medium"
         title="Spalten ein-/ausblenden"
       >
         Spalten
@@ -68,7 +68,7 @@
       <button
         type="button"
         (click)="exportSnapshot('csv')"
-        class="tc-toolbar-btn rounded-lg px-2.5 py-1.5 text-xs font-medium"
+        class="tc-control-btn rounded-lg text-xs font-medium"
         title="Aktuelle Prozessliste als CSV exportieren"
       >
         CSV
@@ -77,30 +77,30 @@
       <button
         type="button"
         (click)="exportSnapshot('json')"
-        class="tc-toolbar-btn rounded-lg px-2.5 py-1.5 text-xs font-medium"
+        class="tc-control-btn rounded-lg text-xs font-medium"
         title="Aktuelle Prozessliste als JSON exportieren"
       >
         JSON
       </button>
 
-      <label class="flex items-center gap-1.5 text-xs tc-text-muted">
+      <label class="tc-select-wrap text-xs tc-text-muted">
         <select
           [value]="maxRows()"
           (change)="onMaxRowsChange($event)"
           aria-label="Maximale Zeilen"
-          class="tc-select-input rounded-lg px-2 py-1.5 text-xs focus:outline-none"
+          class="tc-control-input rounded-lg text-xs focus:outline-none"
         >
           <option value="50">50</option>
           <option value="100">100</option>
           <option value="250">250</option>
-          <option value="1000">Alle (1000)</option>
+          <option value="1000">Alle</option>
         </select>
       </label>
     </div>
   </div>
 
   <!-- GuiExpert Table -->
-  <div class="tc-ge-table-host" [class.tc-ge-table-host--with-detail]="selectedProcess() !== null">
+  <div #tableHost class="tc-ge-table-host" [class.tc-ge-table-host--with-detail]="selectedProcess() !== null">
     <guiexpert-table-signal
       class="tc-ge-table block h-full w-full"
       [tableModel]="tableModel"
@@ -112,53 +112,53 @@
 
   <!-- Process Detail Inspector Drawer -->
   @if (selectedProcess(); as proc) {
-    <aside class="tc-detail-panel px-5 py-3.5" aria-label="Prozess-Details">
-      <div class="flex flex-wrap items-start justify-between gap-3">
+    <aside class="tc-detail-panel tc-panel-animate" aria-label="Prozess-Details">
+      <div class="flex flex-wrap items-start justify-between gap-2.5">
         <div class="min-w-0 flex-1">
-          <div class="flex flex-wrap items-center gap-2">
+          <div class="flex flex-wrap items-center gap-1.5">
             <h3 class="text-sm font-semibold tc-text-primary">{{ proc.name }}</h3>
-            <span class="tc-chip font-mono text-[11px]">PID {{ proc.pid }}</span>
+            <span class="tc-chip font-mono text-[10.5px]">PID {{ proc.pid }}</span>
             @if (proc.parentPid !== null) {
-              <span class="tc-chip font-mono text-[11px]">PPID {{ proc.parentPid }}</span>
+              <span class="tc-chip font-mono text-[10.5px]">PPID {{ proc.parentPid }}</span>
             }
-            <span class="tc-chip font-mono text-[11px]">User: {{ proc.user }}</span>
-            <span class="tc-chip font-mono text-[11px]">Laufzeit: {{ formatDuration(proc.runTimeSeconds) }}</span>
+            <span class="tc-chip font-mono text-[10.5px]">{{ proc.user }}</span>
+            <span class="tc-chip font-mono text-[10.5px]">{{ formatDuration(proc.runTimeSeconds) }}</span>
             @if (copiedNotice(); as notice) {
               <span class="text-xs font-medium tc-accent-cyan">{{ notice }}</span>
             }
           </div>
 
-          <div class="mt-2 grid grid-cols-1 gap-x-6 gap-y-1 text-xs sm:grid-cols-2 lg:grid-cols-4">
+          <div class="mt-1.5 grid grid-cols-2 gap-x-4 gap-y-0.5 text-xs sm:grid-cols-4">
             <div>
               <span class="tc-text-muted">CPU: </span>
-              <span class="font-mono font-semibold tc-text-primary">{{ proc.cpuPercent.toFixed(1) }}%</span>
+              <span class="font-mono font-semibold tabular-nums tc-text-primary">{{ proc.cpuPercent.toFixed(1) }}%</span>
             </div>
             <div>
               <span class="tc-text-muted">RAM: </span>
-              <span class="font-mono font-semibold tc-text-primary">{{ formatBytes(proc.memoryBytes) }}</span>
+              <span class="font-mono font-semibold tabular-nums tc-text-primary">{{ formatBytes(proc.memoryBytes) }}</span>
             </div>
             <div>
-              <span class="tc-text-muted">Disk Lesen: </span>
-              <span class="font-mono tc-text-secondary">{{ formatRate(proc.diskReadBytesPerSec) }}</span>
+              <span class="tc-text-muted">Lesen: </span>
+              <span class="font-mono tabular-nums tc-text-secondary">{{ formatRate(proc.diskReadBytesPerSec) }}</span>
             </div>
             <div>
-              <span class="tc-text-muted">Disk Schreiben: </span>
-              <span class="font-mono tc-text-secondary">{{ formatRate(proc.diskWriteBytesPerSec) }}</span>
+              <span class="tc-text-muted">Schreiben: </span>
+              <span class="font-mono tabular-nums tc-text-secondary">{{ formatRate(proc.diskWriteBytesPerSec) }}</span>
             </div>
           </div>
 
           @if (proc.command || proc.exePath) {
-            <p class="mt-2 truncate font-mono text-[11px] tc-text-muted" [title]="proc.command || proc.exePath">
+            <p class="mt-1.5 truncate font-mono text-[11px] tc-text-muted" [title]="proc.command || proc.exePath">
               {{ proc.command || proc.exePath }}
             </p>
           }
         </div>
 
-        <div class="flex shrink-0 flex-wrap items-center gap-2">
+        <div class="flex shrink-0 flex-wrap items-center gap-1.5">
           <button
             type="button"
             (click)="copyText('PID', '' + proc.pid)"
-            class="tc-toolbar-btn rounded-lg px-2.5 py-1 text-xs"
+            class="tc-control-btn rounded-lg text-xs"
           >
             PID kopieren
           </button>
@@ -166,7 +166,7 @@
             <button
               type="button"
               (click)="copyText('Befehl', proc.command || proc.exePath)"
-              class="tc-toolbar-btn rounded-lg px-2.5 py-1 text-xs"
+              class="tc-control-btn rounded-lg text-xs"
             >
               Befehl kopieren
             </button>
@@ -181,7 +181,7 @@
           <button
             type="button"
             (click)="closeDetail()"
-            class="tc-toolbar-btn rounded-lg px-2 py-1 text-xs"
+            class="tc-control-btn rounded-lg px-2 text-xs"
             aria-label="Details schließen"
           >
             ✕
@@ -196,11 +196,12 @@
 <dialog
   #confirmDialog
   aria-labelledby="kill-dialog-title"
+  (cancel)="onDialogCancel($event)"
   (close)="onDialogClose()"
-  class="tc-dialog m-auto w-full max-w-md rounded-2xl p-6 shadow-2xl"
+  class="tc-dialog m-auto w-[min(28rem,92vw)] rounded-2xl p-5 shadow-2xl"
 >
   @if (pendingKill(); as proc) {
-    <h1 id="kill-dialog-title" class="text-lg font-semibold tc-text-primary">
+    <h1 id="kill-dialog-title" class="text-base font-semibold tc-text-primary">
       Prozess beenden?
     </h1>
     <p class="mt-2 text-sm tc-text-secondary">
@@ -210,26 +211,29 @@
       wirklich beenden? Nicht gespeicherte Daten können verloren gehen.
     </p>
 
-    <form method="dialog" class="mt-6 flex flex-wrap items-center justify-end gap-2.5">
+    <div class="mt-5 flex flex-wrap items-center justify-end gap-2">
       <button
-        value="cancel"
+        type="button"
         autofocus
-        class="tc-dialog-cancel rounded-lg px-4 py-2 text-sm font-medium transition"
+        (click)="closeKillDialog('cancel')"
+        class="tc-dialog-cancel rounded-lg px-3.5 py-1.5 text-sm font-medium"
       >
         Abbrechen
       </button>
       <button
-        value="terminate"
-        class="tc-dialog-term rounded-lg px-4 py-2 text-sm font-medium transition"
+        type="button"
+        (click)="closeKillDialog('terminate')"
+        class="tc-dialog-term rounded-lg px-3.5 py-1.5 text-sm font-medium"
       >
         Beenden (TERM)
       </button>
       <button
-        value="force-kill"
-        class="rounded-lg bg-rose-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-rose-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-400"
+        type="button"
+        (click)="closeKillDialog('force-kill')"
+        class="tc-dialog-kill rounded-lg px-3.5 py-1.5 text-sm font-semibold"
       >
         Sofort killen (KILL)
       </button>
-    </form>
+    </div>
   }
 </dialog>

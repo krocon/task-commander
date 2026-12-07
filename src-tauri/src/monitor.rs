@@ -152,47 +152,120 @@ impl SystemMonitor {
         };
 
         // --- Storage (Disks) ---
-        let disks: Vec<DiskInfo> = self
-            .disks
-            .iter()
-            .map(|disk| {
-                let name = disk.name().to_string_lossy().to_string();
-                let mount_point = disk.mount_point().to_string_lossy().to_string();
-                let file_system = disk.file_system().to_string_lossy().to_string();
-                let total = disk.total_space();
-                let available = disk.available_space();
-                let used = total.saturating_sub(available);
-                let usage = disk.usage();
+        // Deduplicate shared physical containers (e.g. macOS APFS `/` and `/System/Volumes/Data`
+        // live in the exact same APFS container on one physical SSD) and enrich with Finder-accurate
+        // available + purgeable capacity on macOS.
+        let mut disks: Vec<DiskInfo> = Vec::new();
+        let mut root_container_idx: Option<usize> = None;
 
-                let read_bytes_per_sec = (usage.read_bytes as f64 / elapsed_secs) as u64;
-                let write_bytes_per_sec = (usage.written_bytes as f64 / elapsed_secs) as u64;
+        for disk in self.disks.iter() {
+            #[allow(unused_mut)]
+            let mut name = disk.name().to_string_lossy().to_string();
+            let mount_point = disk.mount_point().to_string_lossy().to_string();
+            let file_system = disk.file_system().to_string_lossy().to_string();
+            #[allow(unused_mut)]
+            let mut total = disk.total_space();
+            #[allow(unused_mut)]
+            let mut available = disk.available_space();
+            #[allow(unused_mut)]
+            let mut purgeable_bytes: Option<u64> = None;
+            #[allow(unused_mut)]
+            let mut is_root_container = mount_point == "/";
 
-                let kind = match disk.kind() {
-                    DiskKind::SSD => "SSD",
-                    DiskKind::HDD => "HDD",
-                    DiskKind::Unknown(_) => "Unknown",
+            #[cfg(target_os = "macos")]
+            {
+                // Skip non-user internal APFS helper mounts (VM, Preboot, Update, Hardware, etc.)
+                if mount_point.starts_with("/System/Volumes/")
+                    && mount_point != "/System/Volumes/Data"
+                {
+                    continue;
                 }
-                .to_string();
-
-                let temperature_c =
-                    self.hardware
-                        .match_disk_temperature(&name, &mount_point, &sensors);
-
-                DiskInfo {
-                    name,
-                    mount_point,
-                    file_system,
-                    kind,
-                    used_bytes: used,
-                    available_bytes: available,
-                    total_bytes: total,
-                    usage_percent: ratio_percent(used, total),
-                    read_bytes_per_sec,
-                    write_bytes_per_sec,
-                    temperature_c,
+                if mount_point == "/System/Volumes/Data" {
+                    is_root_container = true;
                 }
-            })
-            .collect();
+                if let Some(mac) = crate::hardware::macos::query_volume_stats(&mount_point) {
+                    if !mac.is_browsable && !mac.is_root_fs && mount_point != "/" {
+                        continue;
+                    }
+                    if let Some(vn) = mac.volume_name {
+                        name = vn;
+                    }
+                    if let Some(t) = mac.total_bytes {
+                        total = t;
+                    }
+                    if let Some(a) = mac.available_bytes {
+                        available = a;
+                    }
+                    purgeable_bytes = mac.purgeable_bytes;
+                    if mac.is_root_fs {
+                        is_root_container = true;
+                    }
+                }
+            }
+
+            if total == 0 {
+                continue;
+            }
+
+            let used = total.saturating_sub(available);
+            let usage = disk.usage();
+            let read_bytes_per_sec = (usage.read_bytes as f64 / elapsed_secs) as u64;
+            let write_bytes_per_sec = (usage.written_bytes as f64 / elapsed_secs) as u64;
+
+            let kind = match disk.kind() {
+                DiskKind::SSD => "SSD",
+                DiskKind::HDD => "HDD",
+                DiskKind::Unknown(_) => "Unknown",
+            }
+            .to_string();
+
+            let temperature_c =
+                self.hardware
+                    .match_disk_temperature(&name, &mount_point, &sensors);
+
+            let entry = DiskInfo {
+                name,
+                mount_point: mount_point.clone(),
+                file_system,
+                kind,
+                used_bytes: used,
+                available_bytes: available,
+                purgeable_bytes,
+                total_bytes: total,
+                usage_percent: ratio_percent(used, total),
+                read_bytes_per_sec,
+                write_bytes_per_sec,
+                temperature_c,
+            };
+
+            if is_root_container {
+                if let Some(existing_idx) = root_container_idx {
+                    let existing = &mut disks[existing_idx];
+                    // Prefer "/" as canonical mount point, keep max I/O (not summed, since
+                    // APFS sibling volumes report the same physical SSD I/O counters).
+                    existing.read_bytes_per_sec =
+                        existing.read_bytes_per_sec.max(entry.read_bytes_per_sec);
+                    existing.write_bytes_per_sec =
+                        existing.write_bytes_per_sec.max(entry.write_bytes_per_sec);
+                    if existing.temperature_c.is_none() {
+                        existing.temperature_c = entry.temperature_c;
+                    }
+                    if existing.purgeable_bytes.is_none() {
+                        existing.purgeable_bytes = entry.purgeable_bytes;
+                    }
+                    if existing.mount_point != "/" && entry.mount_point == "/" {
+                        existing.mount_point = entry.mount_point;
+                        existing.name = entry.name;
+                    }
+                    continue;
+                }
+                root_container_idx = Some(disks.len());
+            } else if disks.iter().any(|d| d.mount_point == mount_point) {
+                continue;
+            }
+
+            disks.push(entry);
+        }
 
         // --- Networks ---
         let mut networks: Vec<NetworkInfo> = self
@@ -347,5 +420,11 @@ mod tests {
         assert!(stats.cpu.logical_cores >= 1);
         assert!(stats.memory.total_bytes > 0);
         assert!(!stats.processes.is_empty());
+        assert!(!stats.disks.is_empty());
+        assert!(
+            !stats.disks.iter().any(|d| d.mount_point == "/System/Volumes/Data"),
+            "APFS Data sibling volume should be merged with root"
+        );
+        eprintln!("disks = {:#?}", stats.disks);
     }
 }

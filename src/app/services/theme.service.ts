@@ -189,79 +189,95 @@ export class ThemeService {
     }
     root.dataset['theme'] = theme.dark ? 'dark' : 'light';
     root.dataset['themeId'] = theme.id;
+    root.dataset['themeGroup'] = theme.group;
 
-    // Task Commander semantic tokens
-    root.style.setProperty('--surface-canvas', t.bg);
-    root.style.setProperty('--surface-header', `color-mix(in srgb, ${t.bg} 88%, transparent)`);
-    root.style.setProperty('--surface-card', `color-mix(in srgb, ${t.surface} 92%, transparent)`);
-    root.style.setProperty('--surface-card-solid', t.surface);
-    root.style.setProperty('--surface-subcard', `color-mix(in srgb, ${t.bg} 62%, ${t.surface})`);
-    root.style.setProperty('--surface-elevated', t.surfaceRaised);
-    root.style.setProperty('--surface-pill', `color-mix(in srgb, ${t.bg} 78%, ${t.surface})`);
-    root.style.setProperty('--surface-input', `color-mix(in srgb, ${t.bg} 70%, ${t.surface})`);
-    root.style.setProperty('--surface-hover', `color-mix(in srgb, ${t.surfaceRaised} 78%, transparent)`);
+    const mix = (a: string, pct: number, b: string) => `color-mix(in oklab, ${a} ${pct}%, ${b})`;
+    const soft = theme.dark ? 16 : 12;
+    const softStrong = theme.dark ? 26 : 20;
+    const ring = theme.dark ? 38 : 32;
+    const tableHeaderBg = mix(t.bg, 78, t.surface);
+    const tableRowBorder = mix(t.border, 52, 'transparent');
 
-    root.style.setProperty('--border-subtle', `color-mix(in srgb, ${t.border} 78%, transparent)`);
-    root.style.setProperty('--border-strong', t.border);
+    const vars: readonly [string, string][] = [
+      ['--surface-canvas', t.bg],
+      ['--surface-header', mix(t.bg, 86, 'transparent')],
+      ['--surface-card', mix(t.surface, 94, 'transparent')],
+      ['--surface-card-solid', t.surface],
+      ['--surface-subcard', mix(t.bg, 54, t.surface)],
+      ['--surface-elevated', t.surfaceRaised],
+      ['--surface-pill', mix(t.bg, 72, t.surface)],
+      ['--surface-input', mix(t.bg, 66, t.surface)],
+      ['--surface-hover', mix(t.surfaceRaised, 82, 'transparent')],
+      ['--border-subtle', mix(t.border, 72, 'transparent')],
+      ['--border-strong', t.border],
+      ['--grid-line', mix(t.border, 52, 'transparent')],
+      ['--text-primary', t.text],
+      ['--text-secondary', mix(t.text, 82, t.muted)],
+      ['--text-muted', t.muted],
+      ['--text-faint', mix(t.muted, 70, t.bg)],
+      ['--accent-color', t.accent],
+      ['--accent-contrast', t.accentContrast],
+      ['--accent-cyan', t.accent],
+      ['--accent-violet', t.accentSecondary],
+      ['--accent-emerald', t.success],
+      ['--accent-amber', t.warning],
+      ['--accent-rose', t.danger],
+      ['--accent-teal', mix(t.success, 64, t.accent)],
+      ['--accent-soft', mix(t.accent, soft, 'transparent')],
+      ['--accent-soft-strong', mix(t.accent, softStrong, 'transparent')],
+      ['--accent-border', mix(t.accent, ring, 'transparent')],
+      ['--secondary-soft', mix(t.accentSecondary, soft, 'transparent')],
+      ['--success-soft', mix(t.success, soft, 'transparent')],
+      ['--success-border', mix(t.success, ring, 'transparent')],
+      ['--warning-soft', mix(t.warning, soft, 'transparent')],
+      ['--warning-border', mix(t.warning, ring, 'transparent')],
+      ['--danger-soft', mix(t.danger, soft, 'transparent')],
+      ['--danger-soft-strong', mix(t.danger, softStrong, 'transparent')],
+      ['--danger-border', mix(t.danger, ring, 'transparent')],
+      ['--danger-contrast', theme.dark ? '#170609' : '#ffffff'],
+      ['--selection-bg', t.selectionBg],
+      ['--selection-text', t.selectionText],
+      ['--scrollbar-track', t.surface],
+      ['--scrollbar-thumb', mix(t.border, 85, t.muted)],
+      [
+        '--card-shadow',
+        theme.dark
+          ? `0 10px 26px -14px ${mix('black', 72, t.bg)}, inset 0 1px 0 ${mix(t.text, 6, 'transparent')}`
+          : `0 6px 20px -10px ${mix(t.text, 13, 'transparent')}, 0 1px 2px ${mix(t.text, 6, 'transparent')}`,
+      ],
+      [
+        '--card-shadow-hover',
+        theme.dark
+          ? `0 14px 32px -14px ${mix('black', 78, t.bg)}, 0 0 0 1px ${mix(t.accent, 28, 'transparent')}, inset 0 1px 0 ${mix(t.text, 9, 'transparent')}`
+          : `0 12px 26px -10px ${mix(t.text, 16, 'transparent')}, 0 0 0 1px ${mix(t.accent, 28, 'transparent')}`,
+      ],
+      [
+        '--shell-ambient',
+        `radial-gradient(64rem 28rem at 12% -6%, ${mix(t.accent, theme.dark ? 8 : 7, 'transparent')}, transparent 62%), radial-gradient(54rem 26rem at 88% -8%, ${mix(t.accentSecondary, theme.dark ? 7 : 6, 'transparent')}, transparent 62%)`,
+      ],
+      ['--ge-table-bg', t.surface],
+      ['--ge-table-border', t.border],
+      ['--ge-table-row-odd-bg', t.surface],
+      ['--ge-table-row-even-bg', mix(t.surface, 88, t.bg)],
+      ['--ge-table-hover-row-bg', t.selectionBg],
+      ['--ge-table-focus-border', t.accent],
+      ['--ge-table-column-resize-handle-border', t.accent],
+      ['--ge-table-color-col-resize-handle-hover-bg', t.accent],
+    ];
 
-    root.style.setProperty('--text-primary', t.text);
-    root.style.setProperty('--text-secondary', `color-mix(in srgb, ${t.text} 82%, ${t.muted})`);
-    root.style.setProperty('--text-muted', t.muted);
-    root.style.setProperty('--text-faint', `color-mix(in srgb, ${t.muted} 68%, ${t.bg})`);
+    for (const [k, v] of vars) {
+      root.style.setProperty(k, v);
+    }
 
-    root.style.setProperty('--accent-color', t.accent);
-    root.style.setProperty('--accent-cyan', t.accent);
-    root.style.setProperty('--accent-violet', t.accentSecondary);
-    root.style.setProperty('--accent-emerald', t.success);
-    root.style.setProperty('--accent-amber', t.warning);
-    root.style.setProperty('--accent-rose', t.danger);
-
-    root.style.setProperty('--scrollbar-track', t.surface);
-    root.style.setProperty('--scrollbar-thumb', t.border);
-
-    // Sync @guiexpert/table CSS variables dynamically with the active/previewed theme
-    root.style.setProperty('--ge-table-bg', t.surface);
-    root.style.setProperty('--ge-table-header-west-bg', t.bg);
-    root.style.setProperty('--ge-table-header-center-bg', t.bg);
-    root.style.setProperty('--ge-table-header-east-bg', t.bg);
-    root.style.setProperty('--ge-table-header-west-text', t.muted);
-    root.style.setProperty('--ge-table-header-center-text', t.muted);
-    root.style.setProperty('--ge-table-header-east-text', t.muted);
-    root.style.setProperty('--ge-table-header-west-horizontal-border', t.border);
-    root.style.setProperty('--ge-table-header-center-horizontal-border', t.border);
-    root.style.setProperty('--ge-table-header-east-horizontal-border', t.border);
-
-    root.style.setProperty('--ge-table-body-west-bg', t.surface);
-    root.style.setProperty('--ge-table-body-center-bg', t.surface);
-    root.style.setProperty('--ge-table-body-east-bg', t.surface);
-    root.style.setProperty('--ge-table-body-west-text', t.text);
-    root.style.setProperty('--ge-table-body-center-text', t.text);
-    root.style.setProperty('--ge-table-body-east-text', t.text);
-    root.style.setProperty(
-      '--ge-table-body-west-horizontal-border',
-      `color-mix(in srgb, ${t.border} 55%, transparent)`,
-    );
-    root.style.setProperty(
-      '--ge-table-body-center-horizontal-border',
-      `color-mix(in srgb, ${t.border} 55%, transparent)`,
-    );
-    root.style.setProperty(
-      '--ge-table-body-east-horizontal-border',
-      `color-mix(in srgb, ${t.border} 55%, transparent)`,
-    );
-
-    root.style.setProperty('--ge-table-border', t.border);
-    root.style.setProperty('--ge-table-row-odd-bg', t.surface);
-    root.style.setProperty('--ge-table-row-even-bg', `color-mix(in srgb, ${t.surface} 86%, ${t.bg})`);
-    root.style.setProperty('--ge-table-hover-row-bg', t.selectionBg);
-    root.style.setProperty('--ge-table-body-west-selected-range-bg', t.selectionBg);
-    root.style.setProperty('--ge-table-body-center-selected-range-bg', t.selectionBg);
-    root.style.setProperty('--ge-table-body-east-selected-range-bg', t.selectionBg);
-    root.style.setProperty('--ge-table-body-west-selected-range-text', t.selectionText);
-    root.style.setProperty('--ge-table-body-center-selected-range-text', t.selectionText);
-    root.style.setProperty('--ge-table-body-east-selected-range-text', t.selectionText);
-    root.style.setProperty('--ge-table-focus-border', t.accent);
-    root.style.setProperty('--ge-table-column-resize-handle-border', t.accent);
-    root.style.setProperty('--ge-table-color-col-resize-handle-hover-bg', t.accent);
+    for (const side of ['west', 'center', 'east'] as const) {
+      root.style.setProperty(`--ge-table-header-${side}-bg`, tableHeaderBg);
+      root.style.setProperty(`--ge-table-header-${side}-text`, t.muted);
+      root.style.setProperty(`--ge-table-header-${side}-horizontal-border`, t.border);
+      root.style.setProperty(`--ge-table-body-${side}-bg`, t.surface);
+      root.style.setProperty(`--ge-table-body-${side}-text`, t.text);
+      root.style.setProperty(`--ge-table-body-${side}-horizontal-border`, tableRowBorder);
+      root.style.setProperty(`--ge-table-body-${side}-selected-range-bg`, t.selectionBg);
+      root.style.setProperty(`--ge-table-body-${side}-selected-range-text`, t.selectionText);
+    }
   }
 }

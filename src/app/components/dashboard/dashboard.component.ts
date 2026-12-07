@@ -10,6 +10,8 @@ import {
 } from '@angular/core';
 import {
   formatBytes,
+  formatDiskBytes,
+  formatExactBytes,
   formatRate,
   formatTemp,
   formatUptime,
@@ -22,8 +24,8 @@ import {
   PerformanceViewComponent,
 } from '../performance-view/performance-view.component';
 import {
-  KillProcessRequest,
   ProcessTableComponent,
+  type KillProcessRequest,
 } from '../process-table/process-table.component';
 import { ThemePickerComponent } from '../theme-picker/theme-picker.component';
 
@@ -32,6 +34,11 @@ export type DashboardTab = 'system' | 'performance' | 'processes';
 interface AreaSeriesPaths {
   line: string;
   area: string;
+}
+
+interface ProcessTableHandle {
+  focusSearch(): void;
+  toggleTreeMode(): void;
 }
 
 @Component({
@@ -53,12 +60,15 @@ export class DashboardComponent implements OnInit {
   readonly performanceSection = signal<PerformanceSection>('cpu');
   readonly processFilterPreset = signal<string>('');
   readonly feedbackBanner = signal<{ type: 'success' | 'error'; text: string } | null>(null);
+  private readonly pendingTableAction = signal<'focus' | 'tree' | null>(null);
 
-  private readonly processTable = viewChild(ProcessTableComponent);
+  private readonly processTable = viewChild<ProcessTableHandle>('processTable');
   private readonly themePicker = viewChild(ThemePickerComponent);
 
   // Formatters bound cleanly for template usage
   readonly formatBytes = formatBytes;
+  readonly formatDiskBytes = formatDiskBytes;
+  readonly formatExactBytes = formatExactBytes;
   readonly formatRate = formatRate;
   readonly formatTemp = formatTemp;
   readonly formatUptime = formatUptime;
@@ -178,6 +188,19 @@ export class DashboardComponent implements OnInit {
       const timer = setTimeout(() => this.feedbackBanner.set(null), 4000);
       onCleanup(() => clearTimeout(timer));
     });
+
+    // Execute deferred process-table keyboard actions as soon as the table mounts
+    effect(() => {
+      const table = this.processTable();
+      const action = this.pendingTableAction();
+      if (!table || !action) return;
+      this.pendingTableAction.set(null);
+      if (action === 'focus') {
+        table.focusSearch();
+      } else if (action === 'tree') {
+        table.toggleTreeMode();
+      }
+    });
   }
 
   ngOnInit(): void {
@@ -237,7 +260,7 @@ export class DashboardComponent implements OnInit {
     if ((event.key === 'f' && (event.metaKey || event.ctrlKey)) || (event.key === '/' && !isTyping)) {
       event.preventDefault();
       this.activeTab.set('processes');
-      setTimeout(() => this.processTable()?.focusSearch(), 0);
+      this.pendingTableAction.set('focus');
       return;
     }
 
@@ -257,7 +280,7 @@ export class DashboardComponent implements OnInit {
     } else if (event.key === 'F5') {
       event.preventDefault();
       this.activeTab.set('processes');
-      setTimeout(() => this.processTable()?.toggleTreeMode(), 0);
+      this.pendingTableAction.set('tree');
     } else if (event.key === 't' || event.key === 'T') {
       event.preventDefault();
       this.openThemePicker();

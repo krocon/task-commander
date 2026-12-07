@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import { AppTheme, ThemeGroup } from '../../models/themes.model';
 import { ThemeService } from '../../services/theme.service';
+import { closeAnimatedDialog } from '../../utils/top-layer-dialog';
 import { ThemeThumbComponent } from './theme-thumb.component';
 
 interface PickerCard {
@@ -224,13 +225,18 @@ export class ThemePickerComponent {
     } else {
       this.theme.select(id);
     }
-    this.dialogRef()?.nativeElement.close('ok');
+    void closeAnimatedDialog(this.dialogRef()?.nativeElement, 'ok');
   }
 
   protected cancel(): void {
     this.committed = false;
     this.theme.preview.set(null);
-    this.dialogRef()?.nativeElement.close('cancel');
+    void closeAnimatedDialog(this.dialogRef()?.nativeElement, 'cancel');
+  }
+
+  protected onDialogCancel(event: Event): void {
+    event.preventDefault();
+    this.cancel();
   }
 
   protected onDialogClose(): void {

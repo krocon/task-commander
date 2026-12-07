@@ -1,137 +1,155 @@
-<div class="tc-shell min-h-screen flex flex-col">
+<div class="tc-shell flex min-h-[100dvh] flex-col">
   <!-- Header Bar -->
   <header class="tc-header sticky top-0 z-20 backdrop-blur-md">
-    <div class="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-4 px-6 py-3.5">
-      <div class="flex items-center gap-3">
-        <!-- Custom Task Commander Icon -->
+    <div class="tc-header-top mx-auto flex max-w-[1600px] items-center justify-between gap-2">
+      <div class="flex min-w-0 items-center gap-2.5">
+        <!-- Custom Task Commander Icon (theme-harmonized) -->
         <div class="tc-app-logo shrink-0" aria-hidden="true">
-          <svg class="h-9 w-9" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <svg class="tc-logo-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
             <defs>
               <linearGradient id="tcLogoBg" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#0f172a" />
-                <stop offset="55%" stop-color="#1e1b4b" />
-                <stop offset="100%" stop-color="#082f49" />
+                <stop offset="0%" stop-color="var(--surface-card-solid)" />
+                <stop offset="100%" stop-color="var(--surface-elevated)" />
               </linearGradient>
               <linearGradient id="tcLogoPulse" x1="12" y1="34" x2="52" y2="28" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#22d3ee" />
-                <stop offset="55%" stop-color="#38bdf8" />
-                <stop offset="100%" stop-color="#a78bfa" />
+                <stop offset="0%" stop-color="var(--accent-cyan)" />
+                <stop offset="100%" stop-color="var(--accent-violet)" />
               </linearGradient>
               <linearGradient id="tcLogoRing" x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.7" />
-                <stop offset="100%" stop-color="#a78bfa" stop-opacity="0.55" />
+                <stop offset="0%" stop-color="var(--accent-cyan)" stop-opacity="0.72" />
+                <stop offset="100%" stop-color="var(--accent-violet)" stop-opacity="0.58" />
               </linearGradient>
             </defs>
-            <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#tcLogoBg)" stroke="url(#tcLogoRing)" stroke-width="2" />
-            <circle cx="32" cy="32" r="20" stroke="#38bdf8" stroke-opacity="0.16" stroke-width="1.2" />
-            <circle cx="32" cy="32" r="12" stroke="#a78bfa" stroke-opacity="0.18" stroke-width="1.2" />
-            <path d="M13 35H21L26.5 21L33.5 43L39.5 28L43.5 35H51" stroke="url(#tcLogoPulse)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" />
-            <circle cx="51" cy="35" r="2.8" fill="#34d399" />
+            <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#tcLogoBg)" stroke="url(#tcLogoRing)" stroke-width="2.2" />
+            <circle cx="32" cy="32" r="20" stroke="var(--accent-cyan)" stroke-opacity="0.16" stroke-width="1.2" />
+            <circle cx="32" cy="32" r="12" stroke="var(--accent-violet)" stroke-opacity="0.18" stroke-width="1.2" />
+            <path d="M13 35H21L26.5 21L33.5 43L39.5 28L43.5 35H51" stroke="url(#tcLogoPulse)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="51" cy="35" r="3" fill="var(--accent-emerald)" />
           </svg>
         </div>
 
-        <div>
-          <h1 class="text-lg font-semibold tracking-tight tc-text-primary">Task Commander</h1>
+        <div class="min-w-0">
+          <h1 class="tc-brand-title truncate font-semibold tracking-tight tc-text-primary">Task Commander</h1>
           @if (monitor.stats(); as stats) {
-            <p class="text-xs tc-text-muted">
-              {{ stats.hostName }} · {{ stats.osName }} · Uptime {{ formatUptime(stats.uptimeSeconds) }}
+            <p
+              class="tc-brand-meta truncate tc-text-muted"
+              [title]="stats.hostName + ' · ' + stats.osName + ' · Uptime ' + formatUptime(stats.uptimeSeconds)"
+            >
+              <span>{{ stats.hostName }}</span>
+              <span class="tc-meta-os"> · {{ stats.osName }}</span>
+              <span> · {{ formatUptime(stats.uptimeSeconds) }}</span>
               @if (stats.loadAvg; as la) {
-                <span class="hidden sm:inline font-mono">
+                <span class="tc-meta-load font-mono">
                   · Load {{ la.one.toFixed(2) }} / {{ la.five.toFixed(2) }} / {{ la.fifteen.toFixed(2) }}
                 </span>
               }
             </p>
           } @else {
-            <p class="text-xs tc-text-faint">Verbinde mit Telemetrie-Channel...</p>
+            <p class="tc-brand-meta truncate tc-text-faint">Verbinde mit Telemetrie-Channel...</p>
           }
         </div>
       </div>
 
       <!-- Controls & Status -->
-      <div class="flex flex-wrap items-center gap-2.5">
+      <div class="tc-header-controls flex shrink-0 items-center">
         @switch (monitor.status()) {
           @case ('live') {
-            <span class="tc-badge tc-badge-live">
-              <span class="h-2 w-2 animate-pulse rounded-full bg-emerald-400"></span>
-              Live Stream
+            <span class="tc-badge tc-badge-live" title="Live Telemetrie-Stream aktiv">
+              <span class="tc-live-dot" aria-hidden="true"></span>
+              <span class="tc-badge-label">Live</span>
             </span>
           }
           @case ('preview-mock') {
-            <span class="tc-badge tc-badge-mock">
-              Browser Preview (Mock)
+            <span class="tc-badge tc-badge-mock" title="Browser-Vorschau mit simulierten Werten">
+              <span class="tc-status-dot tc-dot-warning" aria-hidden="true"></span>
+              <span class="tc-badge-label">Mock</span>
             </span>
           }
           @case ('paused') {
-            <span class="tc-badge tc-badge-neutral">
-              Pausiert
+            <span class="tc-badge tc-badge-neutral" title="Stream pausiert">
+              <span class="tc-status-dot tc-dot-muted" aria-hidden="true"></span>
+              <span class="tc-badge-label">Pausiert</span>
             </span>
           }
           @case ('error') {
-            <span class="tc-badge tc-badge-error">
-              Stream-Fehler
+            <span class="tc-badge tc-badge-error" title="Stream-Fehler">
+              <span class="tc-status-dot tc-dot-danger" aria-hidden="true"></span>
+              <span class="tc-badge-label">Fehler</span>
             </span>
           }
           @default {
-            <span class="tc-badge tc-badge-connecting">
-              Verbinde...
+            <span class="tc-badge tc-badge-connecting" title="Verbinde mit Telemetrie">
+              <span class="tc-status-dot tc-dot-accent" aria-hidden="true"></span>
+              <span class="tc-badge-label">Verbinde</span>
             </span>
           }
         }
 
-        <label class="flex items-center gap-2 text-xs tc-text-muted">
-          <span>Intervall</span>
-          <select
-            [value]="monitor.intervalMs()"
-            (change)="onIntervalChange($event)"
-            class="tc-control-input rounded-lg px-2.5 py-1.5 text-xs focus:outline-none"
-          >
-            <option value="500">500 ms</option>
-            <option value="1000">1000 ms</option>
-            <option value="2000">2000 ms</option>
-            <option value="5000">5000 ms</option>
-          </select>
+        <label class="tc-interval-wrap flex items-center gap-1.5 text-xs tc-text-muted">
+          <span class="tc-interval-label">Intervall</span>
+          <span class="tc-select-wrap">
+            <select
+              [value]="monitor.intervalMs()"
+              (change)="onIntervalChange($event)"
+              aria-label="Aktualisierungsintervall"
+              class="tc-control-input rounded-lg text-xs focus:outline-none"
+            >
+              <option value="500">500 ms</option>
+              <option value="1000">1 s</option>
+              <option value="2000">2 s</option>
+              <option value="5000">5 s</option>
+            </select>
+          </span>
         </label>
 
         <button
           type="button"
           (click)="monitor.togglePause()"
-          title="Stream pausieren / fortsetzen (Leertaste)"
-          class="tc-control-btn rounded-lg px-3 py-1.5 text-xs font-medium transition"
+          [title]="monitor.isPaused() ? 'Stream fortsetzen (Leertaste)' : 'Stream pausieren (Leertaste)'"
+          [attr.aria-label]="monitor.isPaused() ? 'Stream fortsetzen' : 'Stream pausieren'"
+          class="tc-control-btn tc-pause-btn gap-1.5 rounded-lg text-xs font-medium"
         >
-          {{ monitor.isPaused() ? 'Fortsetzen' : 'Pausieren' }}
+          @if (monitor.isPaused()) {
+            <svg class="h-3.5 w-3.5 shrink-0 tc-accent-emerald" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M8 5.14v14l11-7-11-7Z" />
+            </svg>
+            <span class="tc-btn-text">Fortsetzen</span>
+          } @else {
+            <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <rect x="6" y="5" width="4" height="14" rx="1" />
+              <rect x="14" y="5" width="4" height="14" rx="1" />
+            </svg>
+            <span class="tc-btn-text">Pause</span>
+          }
         </button>
 
-        <!-- Theme Picker Button (files-and-folders style) -->
+        <!-- Theme Picker Button -->
         <button
           type="button"
           (click)="openThemePicker()"
-          class="tc-control-btn inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition"
+          class="tc-control-btn tc-picker-btn gap-1.5 rounded-lg text-xs font-medium"
           title="Farbschema wählen (Taste T)"
+          aria-label="Farbschema wählen"
         >
-          <svg class="h-4 w-4 tc-accent-cyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3a9 9 0 1 0 0 18h1.5a2.5 2.5 0 0 0 0-5H12a2 2 0 0 1 0-4h4.5A4.5 4.5 0 0 0 21 7.5 4.5 4.5 0 0 0 16.5 3H12Z" />
-            <circle cx="7.5" cy="10.5" r="1" fill="currentColor" />
-            <circle cx="10.5" cy="7.5" r="1" fill="currentColor" />
-            <circle cx="14.5" cy="7.5" r="1" fill="currentColor" />
-          </svg>
-          <span class="hidden sm:inline">{{ theme.rendered().name }}</span>
+          <span class="tc-theme-swatch" aria-hidden="true"></span>
+          <span class="tc-theme-name">{{ theme.rendered().name }}</span>
         </button>
 
         <!-- Quick Light / Dark Mode Toggle -->
         <button
           type="button"
           (click)="theme.toggle()"
-          class="tc-control-btn tc-theme-btn inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-medium transition"
+          class="tc-control-btn tc-theme-btn rounded-lg text-xs font-medium"
           [attr.aria-label]="theme.isDark() ? 'Zu hellem Design wechseln' : 'Zu dunklem Design wechseln'"
           [title]="theme.isDark() ? 'Schnell zu Hell wechseln' : 'Schnell zu Dunkel wechseln'"
         >
           @if (theme.isDark()) {
-            <svg class="h-4 w-4 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <svg class="tc-theme-icon h-[15px] w-[15px] tc-accent-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
               <circle cx="12" cy="12" r="4" />
               <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41" />
             </svg>
           } @else {
-            <svg class="h-4 w-4 text-indigo-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <svg class="tc-theme-icon h-[15px] w-[15px] tc-accent-violet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z" />
             </svg>
           }
@@ -140,7 +158,7 @@
     </div>
 
     <!-- Navigation Tabs Bar -->
-    <div class="mx-auto flex max-w-[1600px] items-center justify-between px-6">
+    <div class="tc-tabs-bar mx-auto flex max-w-[1600px] items-center justify-between gap-2">
       <div
         role="tablist"
         aria-label="Task Commander Bereiche"
@@ -156,7 +174,7 @@
           (keydown)="onTabKeydown($event)"
           class="tc-tab"
         >
-          <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <svg class="tc-tab-icon shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
             <rect x="3" y="3" width="8" height="8" rx="2" />
             <rect x="13" y="3" width="8" height="8" rx="2" />
             <rect x="3" y="13" width="8" height="8" rx="2" />
@@ -164,7 +182,7 @@
           </svg>
           <span>System</span>
           @if (hasSystemAlert()) {
-            <span class="h-2 w-2 animate-pulse rounded-full bg-rose-500" title="Hohe Auslastung oder Temperatur"></span>
+            <span class="tc-alert-dot" title="Hohe Auslastung oder Temperatur"></span>
           }
         </button>
 
@@ -178,7 +196,7 @@
           (keydown)="onTabKeydown($event)"
           class="tc-tab"
         >
-          <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <svg class="tc-tab-icon shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3 12h4l3-7 4 14 3-7h4" />
           </svg>
           <span>Leistung</span>
@@ -194,24 +212,24 @@
           (keydown)="onTabKeydown($event)"
           class="tc-tab"
         >
-          <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <svg class="tc-tab-icon shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10" />
           </svg>
-          <span>Laufende Prozesse</span>
+          <span><span class="tc-tab-long-prefix">Laufende </span>Prozesse</span>
           <span class="tc-tab-count">{{ monitor.processCount() }}</span>
         </button>
       </div>
 
-      <span class="hidden font-mono text-[11px] tc-text-faint md:inline">
+      <span class="tc-shortcuts-hint hidden font-mono text-[11px] tc-text-faint xl:inline">
         1/2/3 Tabs · / Filter · Space Pause · F5 Baum · T Theme
       </span>
     </div>
   </header>
 
-  <main class="mx-auto flex w-full max-w-[1600px] flex-1 flex-col gap-5 p-6">
+  <main class="tc-main mx-auto flex w-full max-w-[1600px] flex-1 flex-col">
     <!-- Error / Action Feedback Banner -->
     @if (monitor.error(); as streamError) {
-      <div role="alert" class="tc-banner tc-banner-error">
+      <div role="alert" class="tc-banner tc-banner-error tc-panel-animate">
         {{ streamError }}
       </div>
     }
@@ -219,7 +237,7 @@
     @if (feedbackBanner(); as banner) {
       <div
         role="status"
-        class="tc-banner"
+        class="tc-banner tc-panel-animate"
         [class.tc-banner-success]="banner.type === 'success'"
         [class.tc-banner-error]="banner.type === 'error'"
       >
@@ -229,24 +247,25 @@
 
     <!-- TAB 1: SYSTEM METRICS -->
     @if (activeTab() === 'system') {
-      <div role="tabpanel" aria-labelledby="tab-system" tabindex="0" class="flex flex-col gap-5 outline-none">
-        <section aria-label="System-Metriken" class="grid grid-cols-1 gap-5 md:grid-cols-2">
+      <div role="tabpanel" aria-labelledby="tab-system" tabindex="0" class="tc-panel-animate flex flex-col outline-none">
+        <section aria-label="System-Metriken" class="tc-metrics-grid">
           <!-- CPU CARD -->
           <article
             class="metric-card metric-card--interactive"
+            style="--card-i: 0"
             [class.tc-card-alert]="isCpuAlert()"
             (click)="openPerformanceSection('cpu')"
             title="Klicken für CPU-Detailansicht & Pro-Kern-Kurven"
           >
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <p class="text-xs font-semibold uppercase tracking-wider tc-accent-cyan">CPU</p>
-                <h2 class="mt-0.5 line-clamp-1 text-sm font-medium tc-text-secondary" [title]="monitor.cpu()?.brand ?? ''">
+            <div class="tc-card-head flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <p class="tc-card-kicker tc-accent-cyan">CPU</p>
+                <h2 class="tc-card-title truncate tc-text-secondary" [title]="monitor.cpu()?.brand ?? ''">
                   {{ monitor.cpu()?.brand ?? 'Lade...' }}
                 </h2>
               </div>
               <span
-                class="tc-temp-pill font-mono text-xs font-semibold"
+                class="tc-temp-pill shrink-0 font-mono font-semibold"
                 [class]="tempSeverityClass(monitor.cpu()?.temperatureC)"
               >
                 {{ formatTemp(monitor.cpu()?.temperatureC) }}
@@ -254,17 +273,17 @@
             </div>
 
             @if (monitor.cpu(); as cpu) {
-              <div class="mt-4 flex items-end justify-between gap-3">
-                <div>
-                  <span class="font-mono text-3xl font-bold tc-text-primary">{{ cpu.usagePercent.toFixed(1) }}%</span>
-                  <p class="mt-1 font-mono text-xs tc-text-muted">
+              <div class="tc-kpi-row flex items-end justify-between gap-2">
+                <div class="min-w-0">
+                  <span class="tc-kpi-value font-mono font-bold tc-text-primary">{{ cpu.usagePercent.toFixed(1) }}%</span>
+                  <p class="tc-kpi-sub truncate font-mono tc-text-muted">
                     {{ cpu.frequencyMhz > 0 ? cpu.frequencyMhz + ' MHz' : 'Takt N/A' }}
                     · {{ cpu.physicalCores ?? '?' }}P / {{ cpu.logicalCores }}L
                   </p>
                 </div>
 
                 @if (cpuSparklinePoints()) {
-                  <svg viewBox="0 0 240 44" class="h-11 w-32 shrink-0 overflow-visible" aria-hidden="true">
+                  <svg viewBox="0 0 240 44" class="tc-sparkline shrink-0 overflow-visible" aria-hidden="true">
                     <polyline
                       [attr.points]="cpuSparklinePoints()"
                       fill="none"
@@ -277,16 +296,16 @@
                 }
               </div>
 
-              <div class="mt-5">
-                <p class="mb-1.5 text-[11px] font-medium tc-text-muted">Auslastung pro Kern</p>
-                <div class="grid grid-cols-8 gap-1.5 sm:grid-cols-10">
+              <div class="tc-cores-block">
+                <p class="tc-micro-label tc-text-muted">Auslastung pro Kern</p>
+                <div class="tc-core-bars">
                   @for (coreUsage of cpu.perCoreUsage; track $index) {
                     <div
-                      class="tc-bar-track flex h-9 flex-col justify-end overflow-hidden rounded"
+                      class="tc-bar-track tc-core-track"
                       [title]="'Core ' + $index + ': ' + coreUsage.toFixed(1) + '%'"
                     >
                       <div
-                        class="w-full rounded-t bg-cyan-500/90 transition-[height] duration-300"
+                        class="tc-core-fill"
                         [style.height.%]="coreUsage"
                       ></div>
                     </div>
@@ -294,38 +313,39 @@
                 </div>
               </div>
             } @else {
-              <div class="tc-skeleton mt-6 h-24 animate-pulse rounded-xl"></div>
+              <div class="tc-skeleton mt-3 h-20 animate-pulse rounded-xl"></div>
             }
           </article>
 
-          <!-- GPU CARD with gentle Activity-Monitor-style area chart positioned ABOVE the big percentage number -->
+          <!-- GPU CARD -->
           <article
             class="metric-card metric-card--interactive gpu-card relative overflow-hidden"
+            style="--card-i: 1"
             (click)="openPerformanceSection('gpu')"
             title="Klicken für GPU-Detailansicht"
           >
-            <div class="relative z-10 flex items-start justify-between gap-2">
-              <div>
-                <p class="text-xs font-semibold uppercase tracking-wider tc-accent-violet">GPU</p>
-                <h2 class="mt-0.5 line-clamp-1 text-sm font-medium tc-text-secondary" [title]="primaryGpu()?.name ?? ''">
+            <div class="tc-card-head relative z-10 flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <p class="tc-card-kicker tc-accent-violet">GPU</p>
+                <h2 class="tc-card-title truncate tc-text-secondary" [title]="primaryGpu()?.name ?? ''">
                   {{ primaryGpu()?.name ?? 'Kein GPU-Sensor' }}
                 </h2>
               </div>
               <span
-                class="tc-temp-pill font-mono text-xs font-semibold"
+                class="tc-temp-pill shrink-0 font-mono font-semibold"
                 [class]="tempSeverityClass(primaryGpu()?.temperatureC)"
               >
                 {{ formatTemp(primaryGpu()?.temperatureC) }}
               </span>
             </div>
 
-            <!-- Frameless CryptoX-style floating curve above the big percentage number -->
-            <div class="gpu-floating-chart -mx-5 my-1 h-16 overflow-hidden" aria-hidden="true">
+            <!-- Frameless floating curve above KPI -->
+            <div class="gpu-floating-chart overflow-hidden" aria-hidden="true">
               @if (gpuChartPaths(); as chart) {
                 <svg viewBox="0 0 360 100" preserveAspectRatio="none" class="h-full w-full">
                   <defs>
                     <linearGradient id="gpuPrimaryFill" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stop-color="var(--accent-violet)" stop-opacity="0.22" />
+                      <stop offset="0%" stop-color="var(--accent-violet)" stop-opacity="0.24" />
                       <stop offset="75%" stop-color="var(--accent-violet)" stop-opacity="0.04" />
                       <stop offset="100%" stop-color="var(--accent-violet)" stop-opacity="0" />
                     </linearGradient>
@@ -335,8 +355,8 @@
                     [attr.d]="chart.primary.line"
                     fill="none"
                     stroke="var(--accent-violet)"
-                    stroke-opacity="0.78"
-                    stroke-width="1.35"
+                    stroke-opacity="0.86"
+                    stroke-width="1.5"
                     stroke-linejoin="round"
                     stroke-linecap="round"
                     vector-effect="non-scaling-stroke"
@@ -346,25 +366,25 @@
             </div>
 
             @if (primaryGpu(); as gpu) {
-              <div class="relative z-10">
-                <div class="flex items-baseline justify-between">
+              <div class="relative z-10 flex flex-col gap-2">
+                <div class="flex items-baseline justify-between gap-2">
                   <span
-                    class="font-mono text-3xl font-bold"
+                    class="tc-kpi-value font-mono font-bold"
                     [class.tc-text-primary]="gpu.usagePercent !== null"
                     [class.tc-text-faint]="gpu.usagePercent === null"
                   >
                     {{ gpu.usagePercent !== null ? gpu.usagePercent.toFixed(1) + '%' : 'N/A' }}
                   </span>
-                  <span class="tc-chip font-mono text-[11px]">
+                  <span class="tc-chip truncate font-mono text-[10px]">
                     {{ gpu.source }}
                   </span>
                 </div>
 
                 <!-- VRAM bar -->
-                <div class="mt-3 space-y-1.5">
-                  <div class="flex items-center justify-between text-xs">
+                <div class="space-y-1">
+                  <div class="flex items-center justify-between gap-2 text-xs">
                     <span class="tc-text-muted">VRAM</span>
-                    <span class="font-mono tc-text-secondary">
+                    <span class="truncate font-mono tc-text-secondary">
                       @if (gpu.vramUsedBytes !== null && gpu.vramTotalBytes !== null) {
                         {{ formatBytes(gpu.vramUsedBytes) }} / {{ formatBytes(gpu.vramTotalBytes) }}
                       } @else if (gpu.vramUsedBytes !== null) {
@@ -374,156 +394,198 @@
                       }
                     </span>
                   </div>
-                  <div class="tc-bar-track h-2 overflow-hidden rounded-full">
+                  <div class="tc-bar-track h-1.5 overflow-hidden rounded-full">
                     <div
-                      class="h-full rounded-full bg-violet-500 transition-[width] duration-300"
+                      class="tc-progress-fill tc-fill-violet h-full rounded-full"
                       [style.width.%]="gpuVramPercent() ?? 0"
                     ></div>
                   </div>
                 </div>
               </div>
             } @else {
-              <div class="tc-skeleton relative z-10 mt-2 h-20 animate-pulse rounded-xl"></div>
+              <div class="tc-skeleton relative z-10 mt-2 h-16 animate-pulse rounded-xl"></div>
             }
           </article>
 
           <!-- MEMORY (RAM & SWAP) CARD -->
           <article
             class="metric-card metric-card--interactive"
+            style="--card-i: 2"
             [class.tc-card-alert]="isMemoryAlert()"
             (click)="openPerformanceSection('memory')"
             title="Klicken für RAM-Detailansicht"
           >
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <p class="text-xs font-semibold uppercase tracking-wider tc-accent-emerald">Arbeitsspeicher</p>
-                <h2 class="mt-0.5 text-sm font-medium tc-text-secondary">RAM &amp; Swap</h2>
+            <div class="tc-card-head flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <p class="tc-card-kicker tc-accent-emerald">Arbeitsspeicher</p>
+                <h2 class="tc-card-title truncate tc-text-secondary">RAM &amp; Swap</h2>
               </div>
               @if (monitor.memory(); as mem) {
-                <span class="font-mono text-xs tc-text-muted">
+                <span class="tc-chip shrink-0 font-mono text-[11px]">
                   {{ formatBytes(mem.totalBytes) }}
                 </span>
               }
             </div>
 
             @if (monitor.memory(); as mem) {
-              <div class="mt-4">
-                <span class="font-mono text-3xl font-bold tc-text-primary">
+              <div class="flex flex-col gap-2.5">
+                <span class="tc-kpi-value font-mono font-bold tc-text-primary">
                   {{ mem.usagePercent.toFixed(1) }}%
                 </span>
 
-                <div class="mt-4 space-y-1.5">
-                  <div class="flex items-center justify-between text-xs">
-                    <span class="tc-text-muted">RAM belegt / frei</span>
-                    <span class="font-mono tc-text-secondary">
+                <div class="space-y-1">
+                  <div class="flex items-center justify-between gap-2 text-xs">
+                    <span class="tc-text-muted">Belegt / Frei</span>
+                    <span class="truncate font-mono tc-text-secondary">
                       {{ formatBytes(mem.usedBytes) }} / {{ formatBytes(mem.availableBytes) }}
                     </span>
                   </div>
                   <div class="tc-bar-track h-2 overflow-hidden rounded-full">
                     <div
-                      class="h-full rounded-full bg-emerald-500 transition-[width] duration-300"
+                      class="tc-progress-fill tc-fill-emerald h-full rounded-full"
                       [style.width.%]="mem.usagePercent"
                     ></div>
                   </div>
                 </div>
 
-                <div class="mt-4 space-y-1.5">
-                  <div class="flex items-center justify-between text-xs">
+                <div class="space-y-1">
+                  <div class="flex items-center justify-between gap-2 text-xs">
                     <span class="tc-text-muted">Swap</span>
-                    <span class="font-mono tc-text-secondary">
+                    <span class="truncate font-mono tc-text-secondary">
                       {{ formatBytes(mem.swapUsedBytes) }} / {{ formatBytes(mem.swapTotalBytes) }}
                     </span>
                   </div>
                   <div class="tc-bar-track h-1.5 overflow-hidden rounded-full">
                     <div
-                      class="h-full rounded-full bg-teal-500/80 transition-[width] duration-300"
+                      class="tc-progress-fill tc-fill-teal h-full rounded-full"
                       [style.width.%]="mem.swapUsagePercent"
                     ></div>
                   </div>
                 </div>
               </div>
             } @else {
-              <div class="tc-skeleton mt-6 h-24 animate-pulse rounded-xl"></div>
+              <div class="tc-skeleton mt-3 h-20 animate-pulse rounded-xl"></div>
             }
           </article>
 
           <!-- STORAGE (HDD / SSD / NVMe) CARD -->
           <article
             class="metric-card metric-card--interactive"
+            style="--card-i: 3"
             (click)="openPerformanceSection('disks')"
             title="Klicken für Speicher-Detailansicht"
           >
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <p class="text-xs font-semibold uppercase tracking-wider tc-accent-amber">Speicher</p>
-                <h2 class="mt-0.5 text-sm font-medium tc-text-secondary">HDD / SSD / NVMe</h2>
+            <div class="tc-card-head flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <p class="tc-card-kicker tc-accent-amber">Speicher</p>
+                <h2 class="tc-card-title truncate tc-text-secondary">
+                  @if (monitor.disks().length === 1) {
+                    {{ monitor.disks()[0].name || monitor.disks()[0].mountPoint }}
+                  } @else {
+                    HDD / SSD / NVMe
+                  }
+                </h2>
               </div>
-              <span class="font-mono text-xs tc-text-muted">{{ monitor.disks().length }} Volumes</span>
+              <span class="tc-chip shrink-0 font-mono text-[11px]">
+                {{ monitor.disks().length }} {{ monitor.disks().length === 1 ? 'Laufwerk' : 'Laufwerke' }}
+              </span>
             </div>
 
             @if (monitor.disks().length > 0) {
-              <div class="mt-4 flex max-h-52 flex-col gap-3 overflow-y-auto pr-1">
+              <div class="tc-disk-list flex flex-col overflow-y-auto pr-0.5">
                 @for (disk of monitor.disks(); track disk.mountPoint + disk.name) {
-                  <div class="tc-subcard rounded-xl p-3">
-                    <div class="flex items-center justify-between gap-2 text-xs">
-                      <div class="min-w-0">
-                        <span class="truncate font-semibold tc-text-primary">{{ disk.mountPoint }}</span>
-                        <span class="tc-chip ml-1.5 font-mono text-[10px]">
-                          {{ disk.kind }}
-                        </span>
+                  <div class="tc-subcard tc-disk-row rounded-lg">
+                    <div class="flex items-center justify-between gap-1.5 text-xs">
+                      <div class="flex min-w-0 items-center gap-1.5">
+                        <span class="truncate font-semibold tc-text-primary">{{ disk.name || disk.mountPoint }}</span>
+                        <span class="tc-chip shrink-0 font-mono text-[10px]">{{ disk.kind }}</span>
+                        @if (disk.name && disk.name !== disk.mountPoint) {
+                          <span class="font-mono text-[10px] tc-text-faint">{{ disk.mountPoint }}</span>
+                        }
                       </div>
                       <span
-                        class="shrink-0 font-mono text-xs font-semibold"
+                        class="shrink-0 font-mono text-[11px] font-semibold"
                         [class]="tempSeverityClass(disk.temperatureC)"
                       >
                         {{ formatTemp(disk.temperatureC) }}
                       </span>
                     </div>
 
-                    <div class="tc-bar-track mt-2 h-1.5 overflow-hidden rounded-full">
+                    <div class="tc-bar-track mt-1.5 flex h-2 overflow-hidden rounded-full">
                       <div
-                        class="h-full rounded-full bg-amber-500 transition-[width] duration-300"
+                        class="tc-progress-fill tc-fill-amber h-full"
                         [style.width.%]="disk.usagePercent"
                       ></div>
+                      @if (disk.purgeableBytes && disk.totalBytes > 0) {
+                        <div
+                          class="tc-progress-fill tc-fill-purgeable h-full"
+                          [style.width.%]="(disk.purgeableBytes / disk.totalBytes) * 100"
+                          [title]="formatDiskBytes(disk.purgeableBytes) + ' löschbar'"
+                        ></div>
+                      }
                     </div>
 
-                    <div class="mt-2 flex items-center justify-between font-mono text-[11px] tc-text-muted">
-                      <span>{{ formatBytes(disk.usedBytes) }} / {{ formatBytes(disk.totalBytes) }}</span>
-                      <span>R {{ formatRate(disk.readBytesPerSec) }} · W {{ formatRate(disk.writeBytesPerSec) }}</span>
+                    <dl class="tc-disk-kv mt-2 font-mono">
+                      <div class="tc-disk-kv-row">
+                        <dt class="tc-text-muted">Kapazität</dt>
+                        <dd class="font-semibold tc-text-primary">{{ formatDiskBytes(disk.totalBytes) }}</dd>
+                      </div>
+                      <div class="tc-disk-kv-row">
+                        <dt class="tc-text-muted">Verfügbar</dt>
+                        <dd class="tc-disk-kv-val">
+                          <span class="font-semibold tc-accent-emerald">{{ formatDiskBytes(disk.availableBytes) }}</span>
+                          @if (disk.purgeableBytes && disk.purgeableBytes > 0) {
+                            <span class="tc-disk-purgeable tc-text-muted"> ({{ formatDiskBytes(disk.purgeableBytes) }} löschbar)</span>
+                          }
+                        </dd>
+                      </div>
+                      <div class="tc-disk-kv-row">
+                        <dt class="tc-text-muted">Belegt</dt>
+                        <dd class="tc-disk-kv-val" [title]="formatExactBytes(disk.usedBytes)">
+                          <span class="font-semibold tc-text-primary">{{ formatDiskBytes(disk.usedBytes) }}</span>
+                          <span class="tc-text-muted"> ({{ disk.usagePercent.toFixed(1) }}%)</span>
+                        </dd>
+                      </div>
+                    </dl>
+
+                    <div class="tc-disk-meta mt-1.5 flex items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-1 font-mono text-[10px] tc-text-muted">
+                      <span>{{ disk.fileSystem.toUpperCase() }}</span>
+                      <span class="whitespace-nowrap">R {{ formatRate(disk.readBytesPerSec) }} · W {{ formatRate(disk.writeBytesPerSec) }}</span>
                     </div>
                   </div>
                 }
               </div>
             } @else {
-              <p class="mt-6 text-xs tc-text-faint">Keine Laufwerke gemeldet.</p>
+              <p class="mt-3 text-xs tc-text-faint">Keine Laufwerke gemeldet.</p>
             }
           </article>
 
           <!-- NETWORK CARD -->
           <article
             class="metric-card metric-card--interactive relative overflow-hidden"
+            style="--card-i: 4"
             (click)="openPerformanceSection('network')"
             title="Klicken für Netzwerk-Detailansicht"
           >
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <p class="text-xs font-semibold uppercase tracking-wider tc-accent-cyan">Netzwerk</p>
-                <h2 class="mt-0.5 text-sm font-medium tc-text-secondary">
+            <div class="tc-card-head flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <p class="tc-card-kicker tc-accent-cyan">Netzwerk</p>
+                <h2 class="tc-card-title truncate tc-text-secondary">
                   {{ monitor.networks()[0]?.interfaceName ?? 'Aktive Interfaces' }}
                   @if (monitor.networks().length > 1) {
                     <span class="tc-text-muted"> (+{{ monitor.networks().length - 1 }})</span>
                   }
                 </h2>
               </div>
-              <span class="font-mono text-xs tc-text-muted">{{ monitor.networks().length }} aktiv</span>
+              <span class="tc-chip shrink-0 font-mono text-[11px]">{{ monitor.networks().length }} aktiv</span>
             </div>
 
-            <div class="gpu-floating-chart -mx-5 my-1 h-16 overflow-hidden" aria-hidden="true">
+            <div class="gpu-floating-chart overflow-hidden" aria-hidden="true">
               @if (networkChartPaths(); as netChart) {
                 <svg viewBox="0 0 360 96" preserveAspectRatio="none" class="h-full w-full">
                   <defs>
                     <linearGradient id="netRxFill" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stop-color="var(--accent-cyan)" stop-opacity="0.22" />
+                      <stop offset="0%" stop-color="var(--accent-cyan)" stop-opacity="0.24" />
                       <stop offset="78%" stop-color="var(--accent-cyan)" stop-opacity="0.03" />
                       <stop offset="100%" stop-color="var(--accent-cyan)" stop-opacity="0" />
                     </linearGradient>
@@ -533,8 +595,8 @@
                     [attr.d]="netChart.rx.line"
                     fill="none"
                     stroke="var(--accent-cyan)"
-                    stroke-opacity="0.8"
-                    stroke-width="1.35"
+                    stroke-opacity="0.86"
+                    stroke-width="1.5"
                     stroke-linejoin="round"
                     stroke-linecap="round"
                     vector-effect="non-scaling-stroke"
@@ -543,8 +605,8 @@
                     [attr.d]="netChart.tx.line"
                     fill="none"
                     stroke="var(--accent-amber)"
-                    stroke-opacity="0.65"
-                    stroke-width="1.15"
+                    stroke-opacity="0.72"
+                    stroke-width="1.25"
                     stroke-linejoin="round"
                     stroke-linecap="round"
                     vector-effect="non-scaling-stroke"
@@ -553,51 +615,51 @@
               }
             </div>
 
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <span class="text-[11px] tc-text-muted">Empfangen (↓)</span>
-                <div class="font-mono text-lg font-bold tc-accent-cyan">
+            <div class="grid grid-cols-2 gap-2">
+              <div class="min-w-0">
+                <span class="tc-micro-label tc-text-muted">Empfangen (↓)</span>
+                <div class="tc-net-rate truncate font-mono font-bold tc-accent-cyan">
                   {{ formatRate(monitor.totalNetworkRate().rx) }}
                 </div>
               </div>
-              <div class="text-right">
-                <span class="text-[11px] tc-text-muted">Gesendet (↑)</span>
-                <div class="font-mono text-lg font-bold tc-accent-amber">
+              <div class="min-w-0 text-right">
+                <span class="tc-micro-label tc-text-muted">Gesendet (↑)</span>
+                <div class="tc-net-rate truncate font-mono font-bold tc-accent-amber">
                   {{ formatRate(monitor.totalNetworkRate().tx) }}
                 </div>
               </div>
             </div>
           </article>
 
-          <!-- TOP PROCESSES MINI-WIDGET (TMOG style) -->
-          <article class="metric-card">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <p class="text-xs font-semibold uppercase tracking-wider tc-accent-cyan">Top Prozesse</p>
-                <h2 class="mt-0.5 text-sm font-medium tc-text-secondary">Höchste CPU-Auslastung</h2>
+          <!-- TOP PROCESSES MINI-WIDGET -->
+          <article class="metric-card" style="--card-i: 5">
+            <div class="tc-card-head flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <p class="tc-card-kicker tc-accent-cyan">Top Prozesse</p>
+                <h2 class="tc-card-title truncate tc-text-secondary">Höchste CPU-Auslastung</h2>
               </div>
               <button
                 type="button"
                 (click)="selectTab('processes')"
-                class="font-mono text-xs tc-accent-cyan hover:underline cursor-pointer bg-transparent border-0 p-0"
+                class="tc-inline-link shrink-0 cursor-pointer border-0 bg-transparent p-0 font-mono text-xs tc-accent-cyan"
               >
                 Alle {{ monitor.processCount() }} →
               </button>
             </div>
 
-            <div class="mt-3 flex flex-col divide-y divide-slate-200/60 dark:divide-slate-800/70">
+            <div class="tc-top-proc-list flex flex-col">
               @for (proc of monitor.topCpuProcesses(); track proc.pid) {
                 <button
                   type="button"
                   (click)="inspectProcessInTable(proc.name)"
-                  class="tc-top-proc-row flex items-center justify-between gap-2 py-1.5 text-left text-xs transition"
+                  class="tc-top-proc-row flex items-center justify-between gap-1.5 text-left text-xs"
                 >
-                  <span class="w-12 shrink-0 font-mono text-[11px] tc-text-faint">{{ proc.pid }}</span>
+                  <span class="tc-top-proc-pid w-11 shrink-0 font-mono text-[11px] tc-text-faint">{{ proc.pid }}</span>
                   <span class="min-w-0 flex-1 truncate font-medium tc-text-primary">{{ proc.name }}</span>
-                  <span class="w-14 shrink-0 text-right font-mono font-semibold tc-accent-cyan">
+                  <span class="shrink-0 whitespace-nowrap text-right font-mono font-semibold tabular-nums tc-accent-cyan">
                     {{ proc.cpuPercent.toFixed(1) }}%
                   </span>
-                  <span class="w-16 shrink-0 text-right font-mono tc-text-muted">
+                  <span class="min-w-[4.25rem] shrink-0 whitespace-nowrap text-right font-mono tabular-nums tc-text-muted">
                     {{ formatBytes(proc.memoryBytes) }}
                   </span>
                 </button>
@@ -610,20 +672,25 @@
 
     <!-- TAB 2: PERFORMANCE DETAIL VIEW -->
     @if (activeTab() === 'performance') {
-      <div role="tabpanel" aria-labelledby="tab-performance" class="outline-none">
+      <div role="tabpanel" aria-labelledby="tab-performance" class="tc-panel-animate outline-none">
         <tc-performance-view [(selectedSection)]="performanceSection" />
       </div>
     }
 
-    <!-- TAB 3: RUNNING PROCESSES (GuiExpert Table) -->
+    <!-- TAB 3: RUNNING PROCESSES (GuiExpert Table, lazy-loaded & prefetched on idle) -->
     @if (activeTab() === 'processes') {
-      <div role="tabpanel" aria-labelledby="tab-processes" class="flex flex-1 flex-col outline-none">
-        <tc-process-table
-          class="flex flex-1 flex-col"
-          [processes]="monitor.processes()"
-          [initialSearch]="processFilterPreset()"
-          (killRequested)="onKillProcess($event)"
-        />
+      <div role="tabpanel" aria-labelledby="tab-processes" class="tc-panel-animate flex flex-1 flex-col outline-none">
+        @defer (when activeTab() === 'processes'; prefetch on idle) {
+          <tc-process-table
+            #processTable
+            class="flex flex-1 flex-col"
+            [processes]="monitor.processes()"
+            [initialSearch]="processFilterPreset()"
+            (killRequested)="onKillProcess($event)"
+          />
+        } @placeholder {
+          <div class="tc-skeleton h-64 animate-pulse rounded-2xl"></div>
+        }
       </div>
     }
   </main>

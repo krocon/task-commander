@@ -92,6 +92,8 @@ pub struct DiskInfo {
     pub kind: String,
     pub used_bytes: u64,
     pub available_bytes: u64,
+    /// macOS APFS purgeable space included inside `available_bytes`, if reported by the OS.
+    pub purgeable_bytes: Option<u64>,
     pub total_bytes: u64,
     pub usage_percent: f32,
     /// Delta read throughput in bytes/sec since the last sampling interval.

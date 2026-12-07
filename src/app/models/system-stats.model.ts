@@ -65,6 +65,7 @@ export interface DiskInfo {
   kind: 'SSD' | 'HDD' | 'Unknown' | string;
   usedBytes: number;
   availableBytes: number;
+  purgeableBytes?: number | null;
   totalBytes: number;
   usagePercent: number;
   readBytesPerSec: number;
@@ -98,6 +99,32 @@ export function formatBytes(bytes: number | null | undefined): string {
   const exponent = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
   const value = bytes / Math.pow(1024, exponent);
   return `${value.toFixed(exponent >= 2 ? 1 : 0)} ${units[exponent]}`;
+}
+
+/**
+ * Decimal SI (base-1000) formatter matching macOS Finder / Disk Utility & drive specs
+ * (e.g. 1,995,218,165,760 -> "2 TB", 149,230,000,000 -> "149.23 GB", 9,103,253,448 -> "9.1 GB").
+ */
+export function formatDiskBytes(bytes: number | null | undefined): string {
+  if (bytes === null || bytes === undefined || !Number.isFinite(bytes)) {
+    return 'N/A';
+  }
+  if (bytes === 0) return '0 B';
+  const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+  const exponent = Math.min(Math.floor(Math.log10(bytes) / 3), units.length - 1);
+  const value = bytes / Math.pow(1000, exponent);
+  const decimals = exponent >= 3 ? 2 : exponent === 2 ? 1 : 0;
+  const formatted = Number(value.toFixed(decimals)).toString();
+  return `${formatted} ${units[exponent]}`;
+}
+
+const exactIntFormatter = new Intl.NumberFormat('de-DE');
+
+export function formatExactBytes(bytes: number | null | undefined): string {
+  if (bytes === null || bytes === undefined || !Number.isFinite(bytes)) {
+    return 'N/A';
+  }
+  return `${exactIntFormatter.format(Math.round(bytes))} Bytes`;
 }
 
 export function formatRate(bytesPerSec: number): string {

@@ -168,6 +168,194 @@ fn extract_ioreg_u64(haystack: &str, needle: &str) -> Option<u64> {
     digits.parse::<u64>().ok()
 }
 
+/// Finder-accurate APFS/HFS+ volume capacity metadata queried directly via CoreFoundation
+/// (`kCFURLVolumeAvailableCapacityForImportantUsageKey`, available since macOS 10.13).
+#[derive(Debug, Clone)]
+pub struct MacOsVolumeStats {
+    pub volume_name: Option<String>,
+    pub total_bytes: Option<u64>,
+    pub available_bytes: Option<u64>,
+    pub purgeable_bytes: Option<u64>,
+    pub is_root_fs: bool,
+    pub is_browsable: bool,
+}
+
+#[allow(non_camel_case_types)]
+mod cf_ffi {
+    use std::ffi::{c_char, c_void};
+
+    pub type CFAllocatorRef = *const c_void;
+    pub type CFURLRef = *const c_void;
+    pub type CFStringRef = *const c_void;
+    pub type CFTypeRef = *const c_void;
+    pub type CFNumberRef = *const c_void;
+    pub type CFBooleanRef = *const c_void;
+    pub type CFErrorRef = *const c_void;
+    pub type CFIndex = isize;
+    pub type CFStringEncoding = u32;
+    pub type CFNumberType = isize;
+
+    pub const K_CF_NUMBER_SINT64_TYPE: CFNumberType = 4;
+    pub const K_CF_STRING_ENCODING_UTF8: CFStringEncoding = 0x0800_0100;
+
+    #[link(name = "CoreFoundation", kind = "framework")]
+    unsafe extern "C" {
+        pub static kCFAllocatorDefault: CFAllocatorRef;
+        pub static kCFURLVolumeTotalCapacityKey: CFStringRef;
+        pub static kCFURLVolumeAvailableCapacityKey: CFStringRef;
+        pub static kCFURLVolumeAvailableCapacityForImportantUsageKey: CFStringRef;
+        pub static kCFURLVolumeIsRootFileSystemKey: CFStringRef;
+        pub static kCFURLVolumeIsBrowsableKey: CFStringRef;
+        pub static kCFURLVolumeNameKey: CFStringRef;
+
+        pub fn CFURLCreateFromFileSystemRepresentation(
+            allocator: CFAllocatorRef,
+            buffer: *const u8,
+            buf_len: CFIndex,
+            is_directory: u8,
+        ) -> CFURLRef;
+
+        pub fn CFURLCopyResourcePropertyForKey(
+            url: CFURLRef,
+            key: CFStringRef,
+            property_value_type_ref_ptr: *mut CFTypeRef,
+            error: *mut CFErrorRef,
+        ) -> u8;
+
+        pub fn CFNumberGetValue(
+            number: CFNumberRef,
+            the_type: CFNumberType,
+            value_ptr: *mut c_void,
+        ) -> u8;
+
+        pub fn CFBooleanGetValue(boolean: CFBooleanRef) -> u8;
+
+        pub fn CFStringGetCString(
+            the_string: CFStringRef,
+            buffer: *mut c_char,
+            buffer_size: CFIndex,
+            encoding: CFStringEncoding,
+        ) -> u8;
+
+        pub fn CFRelease(cf: CFTypeRef);
+    }
+}
+
+pub fn query_volume_stats(mount_point: &str) -> Option<MacOsVolumeStats> {
+    use cf_ffi::*;
+    use std::ffi::{c_char, c_void, CStr};
+    use std::ptr;
+
+    let bytes = mount_point.as_bytes();
+    if bytes.is_empty() {
+        return None;
+    }
+
+    unsafe {
+        let url = CFURLCreateFromFileSystemRepresentation(
+            kCFAllocatorDefault,
+            bytes.as_ptr(),
+            bytes.len() as CFIndex,
+            1,
+        );
+        if url.is_null() {
+            return None;
+        }
+
+        let read_u64 = |key: CFStringRef| -> Option<u64> {
+            let mut val: CFTypeRef = ptr::null();
+            let mut err: CFErrorRef = ptr::null();
+            let ok = CFURLCopyResourcePropertyForKey(url, key, &mut val, &mut err);
+            if !err.is_null() {
+                CFRelease(err);
+            }
+            if ok == 0 || val.is_null() {
+                return None;
+            }
+            let mut num: i64 = 0;
+            let got = CFNumberGetValue(
+                val as CFNumberRef,
+                K_CF_NUMBER_SINT64_TYPE,
+                (&mut num as *mut i64).cast::<c_void>(),
+            );
+            CFRelease(val);
+            if got != 0 && num >= 0 {
+                Some(num as u64)
+            } else {
+                None
+            }
+        };
+
+        let read_bool = |key: CFStringRef| -> Option<bool> {
+            let mut val: CFTypeRef = ptr::null();
+            let mut err: CFErrorRef = ptr::null();
+            let ok = CFURLCopyResourcePropertyForKey(url, key, &mut val, &mut err);
+            if !err.is_null() {
+                CFRelease(err);
+            }
+            if ok == 0 || val.is_null() {
+                return None;
+            }
+            let b = CFBooleanGetValue(val as CFBooleanRef) != 0;
+            CFRelease(val);
+            Some(b)
+        };
+
+        let read_string = |key: CFStringRef| -> Option<String> {
+            let mut val: CFTypeRef = ptr::null();
+            let mut err: CFErrorRef = ptr::null();
+            let ok = CFURLCopyResourcePropertyForKey(url, key, &mut val, &mut err);
+            if !err.is_null() {
+                CFRelease(err);
+            }
+            if ok == 0 || val.is_null() {
+                return None;
+            }
+            let mut buf = [0 as c_char; 512];
+            let got = CFStringGetCString(
+                val as CFStringRef,
+                buf.as_mut_ptr(),
+                buf.len() as CFIndex,
+                K_CF_STRING_ENCODING_UTF8,
+            );
+            CFRelease(val);
+            if got != 0 {
+                CStr::from_ptr(buf.as_ptr())
+                    .to_str()
+                    .ok()
+                    .map(|s| s.to_string())
+                    .filter(|s| !s.is_empty())
+            } else {
+                None
+            }
+        };
+
+        let total_bytes = read_u64(kCFURLVolumeTotalCapacityKey);
+        let free_bytes = read_u64(kCFURLVolumeAvailableCapacityKey);
+        let important_bytes = read_u64(kCFURLVolumeAvailableCapacityForImportantUsageKey);
+        let is_root_fs = read_bool(kCFURLVolumeIsRootFileSystemKey).unwrap_or(false);
+        let is_browsable = read_bool(kCFURLVolumeIsBrowsableKey).unwrap_or(true);
+        let volume_name = read_string(kCFURLVolumeNameKey);
+
+        CFRelease(url);
+
+        let available_bytes = important_bytes.or(free_bytes);
+        let purgeable_bytes = match (important_bytes, free_bytes) {
+            (Some(imp), Some(free)) if imp > free => Some(imp - free),
+            _ => None,
+        };
+
+        Some(MacOsVolumeStats {
+            volume_name,
+            total_bytes,
+            available_bytes,
+            purgeable_bytes,
+            is_root_fs,
+            is_browsable,
+        })
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
