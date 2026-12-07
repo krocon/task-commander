@@ -35,24 +35,22 @@ jobs:
 
           if [ -z "$RELEASE_ID" ]; then
             NOTES=$(cat <<'EOF'
-          ## Task Commander — Release 1.0.0
+          ## Task Commander — Release __TAG__
 
           Cross-platform system & process monitor built with **Tauri v2**, **Rust**, and **Angular 22** (Zoneless Signals).
 
-          ### Highlights
-          - **Live System Telemetry**: CPU (per-core usage, clock speed & temperature), GPU (utilization, VRAM & temperature), Memory (RAM & Swap), Storage (deduplicated physical drives with macOS Finder-accurate capacity, available & purgeable space), and live Network Rx/Tx graphs.
-          - **Performance Detail View**: 60-second history graphs for CPU cores, GPU, Memory, Disks, and Network interfaces.
-          - **Process Manager**: Virtualized process table with List / Tree (`F5`) / Grouped views, instant filtering (`/`), CSV/JSON export, process inspector drawer, and graceful `TERM` / `KILL` dialog.
-          - **17 Harmonized Themes**: Modern & retro palettes with live Theme Picker (`T`), system Light/Dark sync, and WCAG-verified contrast.
-          - **Responsive Compact UI & Window State**: Adaptive density down to compact desktop windows (`650×770` default, `520×440` min) with persistent window size & position across restarts.
+          ### What's fixed in __TAG__
+          - **Production CSS / CSP fix**: Disabled Angular Beasties `inlineCritical` stylesheet inlining and configured Tauri `dangerousDisableAssetCspModification: ["style-src"]` so all Angular component styles and inline progress-bar bindings render cleanly inside packaged desktop bundles (`.app`, `.dmg`, `.exe`, `.msi`, `.AppImage`, `.deb`, `.rpm`).
+          - Added `tauri:build` and `tauri:build:mac:local` npm scripts.
 
           ### Downloads
-          - **macOS (Apple Silicon)**: `*_aarch64.dmg`
-          - **macOS (Intel)**: `*_x64.dmg`
+          - **macOS (Apple Silicon)**: `*_aarch64.dmg` / `*_aarch64.app.tar.gz`
+          - **macOS (Intel)**: `*_x64.dmg` / `*_x64.app.tar.gz`
           - **Windows (x64)**: `*_x64-setup.exe` / `*_x64_en-US.msi`
           - **Linux (x64)**: `*.AppImage`, `*.deb`, `*.rpm`
           EOF
             )
+            NOTES="${NOTES//__TAG__/$TAG}"
             gh release create "$TAG" --draft --title "Task Commander ${TAG}" --notes "$NOTES"
             RELEASE_ID=$(gh release view "$TAG" --json databaseId --jq '.databaseId')
           fi
