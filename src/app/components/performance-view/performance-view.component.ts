@@ -155,6 +155,18 @@ export class PerformanceViewComponent {
     ),
   );
 
+  // Mean download rate over the visible history, positioned on the main network chart
+  readonly networkRxAverage = computed<{ rate: number; topPercent: number; labelBelow: boolean } | null>(() => {
+    const hist = this.monitor.networkHistory();
+    if (hist.length < 2) return null;
+    const height = 200;
+    const rate = hist.reduce((sum, p) => sum + p.rxBytesPerSec, 0) / hist.length;
+    const ratio = Math.min(1, Math.max(0, rate / Math.max(1, this.networkPeakRate())));
+    // Same Y mapping as buildAreaPaths
+    const topPercent = ((height - ratio * (height - 6) - 2) / height) * 100;
+    return { rate, topPercent: Number(topPercent.toFixed(2)), labelBelow: topPercent < 12 };
+  });
+
   selectSection(section: PerformanceSection): void {
     this.selectedSection.set(section);
   }

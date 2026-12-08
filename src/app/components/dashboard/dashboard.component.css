@@ -148,7 +148,7 @@
 .tc-disk-list { gap: 0.4rem; max-height: clamp(10.5rem, 28dvh, 14rem); }
 .tc-disk-row { padding: 0.48rem 0.6rem; }
 .tc-temp-pill { border-radius: 0.45rem; border: 1px solid var(--border-subtle); background: var(--surface-pill); padding: 0.16rem 0.48rem; font-size: 0.72rem; font-variant-numeric: tabular-nums; }
-.gpu-floating-chart { flex: 1 1 auto; margin-inline: calc(var(--tc-card-pad) * -1); min-height: 2.5rem; max-height: 6rem; pointer-events: none; user-select: none; }
+.gpu-floating-chart { flex: 1 1 auto; margin-inline: calc(var(--tc-card-pad) * -1); min-height: 2.5rem; max-height: 6rem; pointer-events: none; user-select: none; --tc-avg-label-inset: var(--tc-card-pad); }
 
 .tc-inline-link:hover { text-decoration: underline; }
 .tc-top-proc-list { gap: 0.08rem; }

@@ -432,19 +432,31 @@
                 <span class="tc-legend-dot tc-dot-amber"></span> Gesendet (Tx)
               </span>
             </div>
-            <svg viewBox="0 0 640 200" preserveAspectRatio="none" class="tc-main-chart w-full">
-              <line x1="0" y1="50" x2="640" y2="50" class="tc-grid-line" />
-              <line x1="0" y1="100" x2="640" y2="100" class="tc-grid-line" />
-              <line x1="0" y1="150" x2="640" y2="150" class="tc-grid-line" />
-              @if (mainNetRx(); as p) {
-                <path [attr.d]="p.area" fill="var(--accent-soft)" />
-                <path [attr.d]="p.line" fill="none" stroke="var(--accent-cyan)" stroke-width="2" vector-effect="non-scaling-stroke" />
+            <div class="relative">
+              @if (networkRxAverage(); as avg) {
+                <div
+                  class="tc-avg-line"
+                  [class.tc-avg-line--below]="avg.labelBelow"
+                  [style.top.%]="avg.topPercent"
+                  aria-hidden="true"
+                >
+                  <span class="tc-avg-label font-mono">Ø Empfangen {{ formatRate(avg.rate) }}</span>
+                </div>
               }
-              @if (mainNetTx(); as p) {
-                <path [attr.d]="p.area" fill="var(--warning-soft)" />
-                <path [attr.d]="p.line" fill="none" stroke="var(--accent-amber)" stroke-width="1.6" vector-effect="non-scaling-stroke" />
-              }
-            </svg>
+              <svg viewBox="0 0 640 200" preserveAspectRatio="none" class="tc-main-chart block w-full">
+                <line x1="0" y1="50" x2="640" y2="50" class="tc-grid-line" />
+                <line x1="0" y1="100" x2="640" y2="100" class="tc-grid-line" />
+                <line x1="0" y1="150" x2="640" y2="150" class="tc-grid-line" />
+                @if (mainNetRx(); as p) {
+                  <path [attr.d]="p.area" fill="var(--accent-soft)" />
+                  <path [attr.d]="p.line" fill="none" stroke="var(--accent-cyan)" stroke-width="2" vector-effect="non-scaling-stroke" />
+                }
+                @if (mainNetTx(); as p) {
+                  <path [attr.d]="p.area" fill="var(--warning-soft)" />
+                  <path [attr.d]="p.line" fill="none" stroke="var(--accent-amber)" stroke-width="1.6" vector-effect="non-scaling-stroke" />
+                }
+              </svg>
+            </div>
           </div>
 
           <div class="tc-stat-grid">

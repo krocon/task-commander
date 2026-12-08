@@ -157,6 +157,33 @@ body {
   background: var(--surface-elevated);
 }
 
+/* Dashed horizontal average marker laid over a chart (parent must be position: relative) */
+.tc-avg-line {
+  position: absolute;
+  inset-inline: 0;
+  z-index: 1;
+  height: 0;
+  border-top: 1px dashed color-mix(in oklab, var(--accent-cyan) 80%, transparent);
+  pointer-events: none;
+}
+.tc-avg-label {
+  position: absolute;
+  left: var(--tc-avg-label-inset, 0.5rem);
+  bottom: 0.2rem;
+  border-radius: 0.25rem;
+  background: color-mix(in oklab, var(--surface-card-solid) 82%, transparent);
+  color: var(--accent-cyan);
+  padding: 0 0.3rem;
+  font-size: 0.64rem;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.tc-avg-line--below .tc-avg-label { bottom: auto; top: 0.2rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .tc-avg-line { transition: top var(--tc-dur-med) var(--tc-ease-out); }
+}
+
 .tc-chip {
   border-radius: 0.375rem;
   background: var(--surface-elevated);

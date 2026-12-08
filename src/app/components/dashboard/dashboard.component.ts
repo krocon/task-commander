@@ -133,8 +133,12 @@ export class DashboardComponent implements OnInit {
     };
   });
 
-  // Network card background area chart paths (Rx + Tx)
-  readonly networkChartPaths = computed<{ rx: AreaSeriesPaths; tx: AreaSeriesPaths } | null>(() => {
+  // Network card background area chart paths (Rx + Tx) plus the Rx average marker
+  readonly networkChartPaths = computed<{
+    rx: AreaSeriesPaths;
+    tx: AreaSeriesPaths;
+    avg: { rate: number; topPercent: number; labelBelow: boolean };
+  } | null>(() => {
     const history = this.monitor.networkHistory();
     if (history.length < 2) return null;
 
@@ -150,12 +154,15 @@ export class DashboardComponent implements OnInit {
       if (pt.txBytesPerSec > peak) peak = pt.txBytesPerSec;
     }
 
+    const toY = (value: number): number => {
+      const ratio = Math.min(1, Math.max(0.02, value / peak));
+      return height - ratio * (height - 10) - 2;
+    };
+
     const buildSeries = (getter: (pt: { rxBytesPerSec: number; txBytesPerSec: number }) => number): AreaSeriesPaths => {
       const coords = history.map((pt, idx) => {
         const x = width - (len - 1 - idx) * stepX;
-        const ratio = Math.min(1, Math.max(0.02, getter(pt) / peak));
-        const y = height - ratio * (height - 10) - 2;
-        return { x: Number(x.toFixed(1)), y: Number(y.toFixed(1)) };
+        return { x: Number(x.toFixed(1)), y: Number(toY(getter(pt)).toFixed(1)) };
       });
       const line = coords.map((c, i) => `${i === 0 ? 'M' : 'L'} ${c.x} ${c.y}`).join(' ');
       const firstX = coords[0].x;
@@ -164,9 +171,19 @@ export class DashboardComponent implements OnInit {
       return { line, area };
     };
 
+    // Mean download rate over the visible history window
+    const avgRate = history.reduce((sum, pt) => sum + pt.rxBytesPerSec, 0) / len;
+    const avgTopPercent = (toY(avgRate) / height) * 100;
+
     return {
       rx: buildSeries((p) => p.rxBytesPerSec),
       tx: buildSeries((p) => p.txBytesPerSec),
+      avg: {
+        rate: avgRate,
+        topPercent: Number(avgTopPercent.toFixed(2)),
+        // Not enough room above the line near the top edge → flip the label below it
+        labelBelow: avgTopPercent < 22,
+      },
     };
   });
 
