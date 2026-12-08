@@ -1,6 +1,6 @@
 [package]
 name = "task-commander"
-version = "1.0.1"
+version = "1.1.0"
 description = "Cross-platform system & process monitor built with Tauri v2, Rust, and Angular 22"
 authors = ["Task Commander Contributors"]
 edition = "2024"

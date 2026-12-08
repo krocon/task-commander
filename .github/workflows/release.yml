@@ -39,9 +39,8 @@ jobs:
 
           Cross-platform system & process monitor built with **Tauri v2**, **Rust**, and **Angular 22** (Zoneless Signals).
 
-          ### What's fixed in __TAG__
-          - **Production CSS / CSP fix**: Disabled Angular Beasties `inlineCritical` stylesheet inlining and configured Tauri `dangerousDisableAssetCspModification: ["style-src"]` so all Angular component styles and inline progress-bar bindings render cleanly inside packaged desktop bundles (`.app`, `.dmg`, `.exe`, `.msi`, `.AppImage`, `.deb`, `.rpm`).
-          - Added `tauri:build` and `tauri:build:mac:local` npm scripts.
+          ### What's new in __TAG__
+          - **Network average line**: The network chart now shows a dashed horizontal line at the average download rate of the visible history, labelled with its value (`Ø Empfangen …`) — on the dashboard network card and in the network detail chart of the performance view.
 
           ### Downloads
           - **macOS (Apple Silicon)**: `*_aarch64.dmg` / `*_aarch64.app.tar.gz`
