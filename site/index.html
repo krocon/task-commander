@@ -1,0 +1,322 @@
+<!doctype html>
+<!--
+  Task Commander – Super-Promo-Page for https://krocon.de/products/task-commander/
+  Zero external dependencies, 6 languages (EN/DE/FR/ES/PL/RU), live animated
+  telemetry oscilloscope, interactive real 2x Retina view & 17-theme showcase,
+  scroll-driven progress, and prefers-reduced-motion compliance.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#0b101b" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f2f5fa" media="(prefers-color-scheme: light)" />
+    <title>Task Commander — Real-Time Cross-Platform System &amp; Process Monitor</title>
+    <meta
+      name="description"
+      content="Real-time system & process monitor for macOS, Windows & Linux built with Tauri 2, Rust, and Angular 22 Zoneless. Per-core CPU, GPU/VRAM, RAM/Swap, NVMe temperatures, process tree view, and 17 modern & retro themes."
+    />
+    <link rel="canonical" href="https://krocon.de/products/task-commander/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Task Commander — Cross-Platform System & Process Monitor" />
+    <meta
+      property="og:description"
+      content="Tauri v2 Channel streaming for CPU per-core graphs, GPU/VRAM, memory, disks & temperatures, GuiExpert process table, and 17 themes including Matrix, Amber CRT & Norton Commander."
+    />
+    <meta property="og:url" content="https://krocon.de/products/task-commander/" />
+    <meta property="og:image" content="https://krocon.de/products/task-commander/img/dashboard-dark.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="alternate icon" href="favicon.png" type="image/png" />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="i18n.js" defer></script>
+    <script src="motion.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link visually-hidden" href="#main-heading" data-i18n="skipLink">Skip to main content</a>
+    <div class="scroll-progress" aria-hidden="true"></div>
+
+    <header class="site-header" id="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="#top">
+          <img src="icon.svg" alt="" width="30" height="30" />
+          <span>Task Commander</span>
+          <span class="brand-badge">v1.1</span>
+        </a>
+
+        <div class="header-controls">
+          <nav aria-label="Primary" data-i18n-aria-label="navAria">
+            <a href="#telemetry" data-i18n="navTelemetry">Live Views</a>
+            <a href="#themes" data-i18n="navThemes">17 Themes</a>
+            <a href="#sensors" data-i18n="navSensors">Sensors</a>
+            <a href="#faq" data-i18n="navFaq">FAQ</a>
+            <a href="https://github.com/krocon/task-commander" rel="noopener noreferrer">GitHub</a>
+            <span class="nav-pill" aria-hidden="true"></span>
+          </nav>
+
+          <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Toggle color theme" data-i18n-aria-label="themeToggleAria">
+            <svg class="icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+            </svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+          </button>
+
+          <label for="site-lang-select" class="visually-hidden" data-i18n="langLabel">Language</label>
+          <select id="site-lang-select" class="lang-select">
+            <option value="en" lang="en">English</option>
+            <option value="de" lang="de">Deutsch</option>
+            <option value="fr" lang="fr">Français</option>
+            <option value="es" lang="es">Español</option>
+            <option value="pl" lang="pl">Polski</option>
+            <option value="ru" lang="ru">Русский</option>
+          </select>
+
+          <a class="btn btn-primary btn-sm" href="https://github.com/krocon/task-commander/releases" rel="noopener noreferrer" data-i18n="navDownload">
+            Download
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main id="top">
+      <!-- HERO + LIVE TELEMETRY STAGE -->
+      <section class="hero" id="telemetry">
+        <div class="hero-backdrop" aria-hidden="true">
+          <div class="radar-grid"></div>
+          <div class="glow glow-cyan"></div>
+          <div class="glow glow-violet"></div>
+        </div>
+
+        <div class="container hero-inner">
+          <p class="eyebrow hero-stagger" style="--stagger: 0">
+            <span class="live-dot" aria-hidden="true"></span>
+            <span data-i18n="heroEyebrow">Tauri 2 Channels · Rust sysinfo · Angular 22 Zoneless</span>
+          </p>
+          <h1 id="main-heading" tabindex="-1" class="hero-stagger" style="--stagger: 1" data-i18n="heroTitle">
+            Every core, sensor, and process — streamed live in native Rust.
+          </h1>
+          <p class="lead hero-stagger" style="--stagger: 2" data-i18n="heroLead">
+            Real-time system &amp; process monitor for macOS, Windows, and Linux: per-core CPU sparklines,
+            GPU &amp; VRAM, RAM/Swap, NVMe temperatures, GuiExpert process tree, and 17 modern &amp; retro CRT themes.
+          </p>
+
+          <div class="hero-actions hero-stagger" style="--stagger: 3">
+            <a class="btn btn-primary btn-glow" href="https://github.com/krocon/task-commander/releases" rel="noopener noreferrer" data-i18n="heroDownload">
+              Download Task Commander
+            </a>
+            <a class="btn btn-secondary" href="/products/tool-commander/" data-i18n="heroViaTc">
+              Install via Tool Commander
+            </a>
+            <a class="btn btn-ghost" href="https://github.com/krocon/task-commander" rel="noopener noreferrer" data-i18n="heroGithub">
+              Source on GitHub
+            </a>
+          </div>
+
+          <!-- LIVE ANIMATED OSCILLOSCOPE TELEMETRY STRIP -->
+          <div class="pulse-ribbon hero-stagger" style="--stagger: 4" aria-label="Live telemetry waveform preview">
+            <div class="ribbon-metric">
+              <span class="rm-label">CPU</span>
+              <strong class="rm-val" id="sim-cpu">36.4%</strong>
+            </div>
+            <div class="ribbon-wave">
+              <svg viewBox="0 0 360 44" preserveAspectRatio="none" aria-hidden="true">
+                <defs>
+                  <linearGradient id="tc-wave-grad" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#38d2e5" />
+                    <stop offset="55%" stop-color="#a894f9" />
+                    <stop offset="100%" stop-color="#42d39c" />
+                  </linearGradient>
+                </defs>
+                <path id="sim-wave-path" d="M0 24 L360 24" fill="none" stroke="url(#tc-wave-grad)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </div>
+            <div class="ribbon-bars" id="sim-cores" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <div class="ribbon-metric">
+              <span class="rm-label">TEMP</span>
+              <strong class="rm-val rm-emerald" id="sim-temp">51.2 °C</strong>
+            </div>
+            <button type="button" class="ribbon-pause" id="pulse-pause-btn" aria-label="Pause live motion" data-i18n-aria-label="pulsePauseAria">
+              <svg class="p-pause" viewBox="0 0 18 18" width="13" height="13" fill="currentColor" aria-hidden="true"><rect x="3.5" y="2.5" width="4" height="13" rx="1.2"/><rect x="10.5" y="2.5" width="4" height="13" rx="1.2"/></svg>
+              <svg class="p-play" viewBox="0 0 18 18" width="13" height="13" fill="currentColor" aria-hidden="true" hidden><path d="M5 2.6v12.8a.8.8 0 0 0 1.2.7l10-6.4a.8.8 0 0 0 0-1.4l-10-6.4A.8.8 0 0 0 5 2.6z"/></svg>
+            </button>
+          </div>
+
+          <!-- INTERACTIVE VIEW SHOWCASE -->
+          <div class="stage-shell hero-stagger" style="--stagger: 5">
+            <div class="stage-bar">
+              <div class="view-tabs" role="tablist" aria-label="Task Commander views" data-i18n-aria-label="viewTabsAria">
+                <button type="button" class="view-tab is-active" role="tab" aria-selected="true" data-tc-view="0" data-i18n="vSystem">System Overview</button>
+                <button type="button" class="view-tab" role="tab" aria-selected="false" data-tc-view="1" data-i18n="vPerf">Per-Core 60s Graphs</button>
+                <button type="button" class="view-tab" role="tab" aria-selected="false" data-tc-view="2" data-i18n="vProc">Process Table &amp; Tree</button>
+                <button type="button" class="view-tab" role="tab" aria-selected="false" data-tc-view="3" data-i18n="vPicker">Theme Picker (17)</button>
+              </div>
+              <span class="stream-pill"><span class="live-dot" aria-hidden="true"></span> Channel · 500 ms</span>
+            </div>
+
+            <figure class="app-frame" id="tc-stage">
+              <div class="app-viewport">
+                <img class="tc-shot is-active" data-shot="0" src="img/dashboard-dark.png" alt="Task Commander System Overview showing CPU, GPU, RAM, Disk, Network sparklines, and top processes" data-i18n-alt="altSystem" fetchpriority="high" width="1320" height="680" />
+                <img class="tc-shot" data-shot="1" src="img/performance-dark.png" alt="Task Commander Per-Core Performance view with 60-second sparkline history across all 10 CPU cores" data-i18n-alt="altPerf" loading="lazy" width="1320" height="680" />
+                <img class="tc-shot" data-shot="2" src="img/processes-dark.png" alt="Task Commander Running Processes view powered by GuiExpert Table with tree mode, live filtering, and CSV/JSON export" data-i18n-alt="altProc" loading="lazy" width="1320" height="680" />
+                <img class="tc-shot" data-shot="3" src="img/themes-dialog.png" alt="Task Commander visual 17-theme gallery picker with live keyboard preview" data-i18n-alt="altPicker" loading="lazy" width="1320" height="680" />
+              </div>
+            </figure>
+
+            <ol class="step-rail" id="tc-rail">
+              <li class="step-card is-active" data-step="0">
+                <button type="button">
+                  <span class="s-bar"><span class="s-fill"></span></span>
+                  <strong data-i18n="s0Title">6-Card Live Overview</strong>
+                  <span data-i18n="s0Desc">CPU, GPU/VRAM, RAM/Swap, NVMe I/O &amp; temperature, network rates, and top processes at a glance.</span>
+                </button>
+              </li>
+              <li class="step-card" data-step="1">
+                <button type="button">
+                  <span class="s-bar"><span class="s-fill"></span></span>
+                  <strong data-i18n="s1Title">Per-Core 60s History</strong>
+                  <span data-i18n="s1Desc">Inspect every logical core individually or switch to combined CPU + temperature timelines.</span>
+                </button>
+              </li>
+              <li class="step-card" data-step="2">
+                <button type="button">
+                  <span class="s-bar"><span class="s-fill"></span></span>
+                  <strong data-i18n="s2Title">GuiExpert Process Table</strong>
+                  <span data-i18n="s2Desc">Flat list, Parent-Child Tree (F5), or Grouped view with instant filter (/), CSV/JSON export &amp; safe kill.</span>
+                </button>
+              </li>
+              <li class="step-card" data-step="3">
+                <button type="button">
+                  <span class="s-bar"><span class="s-fill"></span></span>
+                  <strong data-i18n="s3Title">17 Instant Themes</strong>
+                  <span data-i18n="s3Desc">Preview Modern Dark, Light, One Dark, Solarized, Matrix, Amber CRT, C64 &amp; Norton Commander live.</span>
+                </button>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <!-- INTERACTIVE 17-THEME SWITCHER SHOWCASE -->
+      <section id="themes" class="section alt">
+        <div class="container">
+          <div class="reveal">
+            <p class="section-eyebrow" data-i18n="themesEyebrow">13 Modern + 4 Retro Classics</p>
+            <h2 data-i18n="themesHeading">Try real Task Commander themes live right here.</h2>
+            <p class="section-lead" data-i18n="themesLead">
+              Click any preset below to swap between authentic 2x screenshots — from crisp Modern Dark &amp; Light to phosphor Matrix green, Amber CRT, and classic Norton Commander blue.
+            </p>
+          </div>
+
+          <div class="theme-lab reveal" id="theme-lab" data-preview="dark">
+            <div class="theme-buttons" role="tablist" aria-label="Theme presets" data-i18n-aria-label="themePresetsAria">
+              <button type="button" class="t-chip is-active" role="tab" aria-selected="true" data-preview="dark" style="--sw:#38d2e5">Modern Dark</button>
+              <button type="button" class="t-chip" role="tab" aria-selected="false" data-preview="light" style="--sw:#0c7da3">Modern Light</button>
+              <button type="button" class="t-chip" role="tab" aria-selected="false" data-preview="matrix" style="--sw:#4dff79">Matrix CRT</button>
+              <button type="button" class="t-chip" role="tab" aria-selected="false" data-preview="norton" style="--sw:#52e5ff">Norton Commander</button>
+              <button type="button" class="t-chip" role="tab" aria-selected="false" data-preview="amber" style="--sw:#ffd46b">Amber CRT</button>
+            </div>
+
+            <div class="theme-stage">
+              <img class="t-img is-active" data-timg="dark" src="img/dashboard-dark.png" alt="Task Commander in Modern Dark theme" loading="lazy" width="1320" height="680" />
+              <img class="t-img" data-timg="light" src="img/dashboard-light.png" alt="Task Commander in Modern Light theme" loading="lazy" width="1320" height="680" />
+              <img class="t-img" data-timg="matrix" src="img/theme-matrix.png" alt="Task Commander in Matrix retro phosphor green theme" loading="lazy" width="1320" height="680" />
+              <img class="t-img" data-timg="norton" src="img/theme-norton.png" alt="Task Commander in Norton Commander retro blue theme" loading="lazy" width="1320" height="680" />
+              <img class="t-img" data-timg="amber" src="img/theme-amber.png" alt="Task Commander in Amber CRT retro theme" loading="lazy" width="1320" height="680" />
+            </div>
+
+            <div class="all-17-bar" aria-label="All 17 built-in themes">
+              <span>Modern Dark</span><span>Modern Light</span><span>Crimson</span><span>One Dark</span>
+              <span>One Dark Vivid</span><span>True Dark</span><span>True Black</span><span>True Light</span>
+              <span>Solarized Light</span><span>Bold</span><span>Earthsong</span><span>Heroku</span>
+              <span>Piggy</span><span>Matrix</span><span>Amber CRT</span><span>Mystico C64</span><span>Norton Commander</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- NATIVE HARDWARE SENSORS & ARCHITECTURE -->
+      <section id="sensors" class="section">
+        <div class="container">
+          <div class="reveal">
+            <p class="section-eyebrow" data-i18n="sensEyebrow">Native Rust HardwareMonitor Trait</p>
+            <h2 data-i18n="sensHeading">Push-streamed telemetry. Zero frontend polling.</h2>
+          </div>
+
+          <div class="sensor-grid">
+            <article class="sensor-card reveal" style="--delay: 0s">
+              <span class="os-tag">Tauri v2 Channel</span>
+              <h3 data-i18n="sc1Title">Streaming Rust Push Loop</h3>
+              <p data-i18n="sc1Desc">A single Rust background thread pushes <code>SystemStats</code> snapshots at 500 ms–5 s intervals directly into Angular 22 Zoneless Signals — no <code>zone.js</code> overhead.</p>
+            </article>
+            <article class="sensor-card reveal" style="--delay: 0.08s">
+              <span class="os-tag">macOS · IOKit / SMC</span>
+              <h3 data-i18n="sc2Title">Apple Silicon &amp; Intel Sensors</h3>
+              <p data-i18n="sc2Desc">Reads CPU clock, per-core load, memory pressure, APFS purgeable space, and SMC thermal sensors cleanly with graceful <code>N/A</code> fallbacks.</p>
+            </article>
+            <article class="sensor-card reveal" style="--delay: 0.16s">
+              <span class="os-tag">Linux · hwmon + NVML</span>
+              <h3 data-i18n="sc3Title">Direct /sys/class/hwmon &amp; GPU</h3>
+              <p data-i18n="sc3Desc">Queries kernel <code>hwmon</code> thermal zones and optional NVIDIA NVML VRAM/GPU metrics natively without heavy external agents.</p>
+            </article>
+            <article class="sensor-card reveal" style="--delay: 0.24s">
+              <span class="os-tag">Windows · sysinfo + WMI</span>
+              <h3 data-i18n="sc4Title">Cross-Platform Parity</h3>
+              <p data-i18n="sc4Desc">Identical high-FPS UI, GuiExpert virtualized process table, process tree view, and safe termination confirmation across all three desktop OSes.</p>
+            </article>
+          </div>
+
+          <!-- TACTILE KEYBOARD SHORTCUTS -->
+          <div class="keys-panel reveal">
+            <h3 data-i18n="keysHeading">Instant Keyboard Control</h3>
+            <dl class="keys-grid">
+              <div><dt><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></dt><dd data-i18n="kTabs">System / Performance / Processes</dd></div>
+              <div><dt><kbd>/</kbd></dt><dd data-i18n="kFilter">Filter processes by name, PID, or user</dd></div>
+              <div><dt><kbd>Space</kbd></dt><dd data-i18n="kPause">Pause / Resume live stream</dd></div>
+              <div><dt><kbd>F5</kbd> / <kbd>T</kbd></dt><dd data-i18n="kTree">Toggle Process Tree / Theme Picker</dd></div>
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      <!-- FAQ -->
+      <section id="faq" class="section alt">
+        <div class="container">
+          <div class="reveal">
+            <p class="section-eyebrow" data-i18n="faqEyebrow">Questions &amp; Answers</p>
+            <h2 data-i18n="faqHeading">Good to Know</h2>
+          </div>
+          <div class="faq-list">
+            <details class="reveal">
+              <summary data-i18n="faq1Q">How much CPU does Task Commander itself consume?</summary>
+              <p data-i18n="faq1A">Minimal. Telemetry sampling runs in a compiled Rust thread and updates only changed Angular 22 Signals via Tauri v2 Channels. You can also choose intervals from 500 ms up to 5 s or pause anytime with Space.</p>
+            </details>
+            <details class="reveal">
+              <summary data-i18n="faq2Q">Why do some temperature sensors show N/A?</summary>
+              <p data-i18n="faq2A">Every sensor value is modeled as Option&lt;f32&gt; in Rust. If your hardware doesn’t expose a sensor or lacks elevated privileges on your OS, Task Commander displays N/A honestly instead of faking readings.</p>
+            </details>
+            <details class="reveal">
+              <summary data-i18n="faq3Q">Can I export the current process snapshot?</summary>
+              <p data-i18n="faq3A">Yes. The Processes tab lets you filter, switch between List, Parent-Child Tree (F5), and Grouped views, and export directly to CSV or JSON.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span data-i18n="footerLicense">MIT License © 2026 Marc Kronberg</span>
+        <div class="footer-links">
+          <a href="/products/tool-commander/" data-i18n="footerTc">Tool Commander</a>
+          <a href="/products/" data-i18n="footerAll">All Products</a>
+          <a href="https://github.com/krocon/task-commander" rel="noopener noreferrer">github.com/krocon/task-commander</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
